@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,34 +5,25 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Weight, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useWeights, useAddWeight } from '@/hooks/useTracking';
 
 export const WeightTracker = () => {
   const [weight, setWeight] = useState('');
-  const [recentWeights, setRecentWeights] = useState([
-    { date: '2024-06-24', weight: 75.1 },
-    { date: '2024-06-23', weight: 75.3 },
-    { date: '2024-06-22', weight: 75.4 },
-  ]);
+  const { data: weights = [], isLoading } = useWeights();
+  const addWeight = useAddWeight();
   const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!weight) return;
-
-    const newEntry = {
-      date: new Date().toISOString().split('T')[0],
-      weight: parseFloat(weight)
-    };
-
-    setRecentWeights([newEntry, ...recentWeights.slice(0, 6)]);
-    setWeight('');
-    
-    toast({
-      title: "Weight logged!",
-      description: `${weight} kg recorded for today`,
+    addWeight.mutate(parseFloat(weight), {
+      onSuccess: () => {
+        toast({ title: 'Weight logged!', description: `${weight} kg recorded for today` });
+        setWeight('');
+      },
+      onError: (error) =>
+        toast({ title: 'Could not save', description: (error as Error).message, variant: 'destructive' }),
     });
-
-    console.log('Weight entry:', newEntry);
   };
 
   return (
@@ -58,7 +48,7 @@ export const WeightTracker = () => {
                 placeholder="Enter weight"
                 className="flex-1"
               />
-              <Button type="submit" size="icon">
+              <Button type="submit" size="icon" disabled={addWeight.isPending}>
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
@@ -68,10 +58,14 @@ export const WeightTracker = () => {
         <div className="space-y-2">
           <h4 className="font-medium text-sm text-gray-700">Recent Entries</h4>
           <div className="space-y-1">
-            {recentWeights.map((entry, index) => (
-              <div key={index} className="flex justify-between text-sm py-1 px-2 bg-gray-50 rounded">
+            {isLoading && <p className="text-sm text-gray-500">Loading…</p>}
+            {!isLoading && weights.length === 0 && (
+              <p className="text-sm text-gray-500">No entries yet — log your first weight.</p>
+            )}
+            {weights.slice(0, 7).map((entry) => (
+              <div key={entry.id} className="flex justify-between text-sm py-1 px-2 bg-gray-50 rounded">
                 <span>{new Date(entry.date).toLocaleDateString()}</span>
-                <span className="font-medium">{entry.weight} kg</span>
+                <span className="font-medium">{entry.weight_kg} kg</span>
               </div>
             ))}
           </div>
