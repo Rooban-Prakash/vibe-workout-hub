@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,126 +7,85 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Activity, Plus, Trash2, CheckCircle2, CircleDashed, Dumbbell } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { useSheetWorkouts, useAppendToSheet, useSheetStatus } from '@/hooks/useSheets';
+import {
+  useWorkouts,
+  useAddWorkoutExercise,
+  useDeleteWorkoutExercise,
+  useSetWorkoutDone,
+  today,
+} from '@/hooks/useTracking';
 
-interface Exercise {
-  id: string;
-  name: string;
-  muscleGroup: string;
-  sets: number;
-  reps: number;
-  weight: number;
-}
+const exerciseOptions = [
+  'Bench Press', 'Squats', 'Deadlift', 'Pull-ups', 'Push-ups',
+  'Shoulder Press', 'Bicep Curls', 'Tricep Dips', 'Lunges', 'Planks',
+];
+
+const muscleGroups = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Full Body', 'Cardio'];
 
 export const WorkoutLogger = () => {
-  const [exercises, setExercises] = useState<Exercise[]>([]);
   const [currentExercise, setCurrentExercise] = useState('');
   const [muscleGroup, setMuscleGroup] = useState('');
-  const [workoutDone, setWorkoutDone] = useState(false);
   const [sets, setSets] = useState('');
   const [reps, setReps] = useState('');
   const [weight, setWeight] = useState('');
   const { toast } = useToast();
 
-  const { data: sheetStatus } = useSheetStatus();
-  const { data: sheetWorkouts } = useSheetWorkouts();
-  const appendToSheet = useAppendToSheet();
+  const { data: allEntries = [] } = useWorkouts();
+  const addExercise = useAddWorkoutExercise();
+  const deleteExercise = useDeleteWorkoutExercise();
+  const setDone = useSetWorkoutDone();
 
-  const defaultExercises = [
-    'Bench Press', 'Squats', 'Deadlift', 'Pull-ups', 'Push-ups',
-    'Shoulder Press', 'Bicep Curls', 'Tricep Dips', 'Lunges', 'Planks'
-  ];
-  const fromSheet = (sheetWorkouts?.length ?? 0) > 0;
-  const exerciseOptions = fromSheet
-    ? Array.from(new Set(sheetWorkouts!.map((w) => w.name)))
-    : defaultExercises;
-
-  const muscleGroups = [
-    'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Full Body', 'Cardio'
-  ];
-
-  const handleSelectExercise = (name: string) => {
-    setCurrentExercise(name);
-    const preset = sheetWorkouts?.find((w) => w.name === name);
-    if (preset) {
-      setMuscleGroup(preset.muscleGroup);
-      setSets(String(preset.sets));
-      setReps(String(preset.reps));
-      setWeight(preset.weight ? String(preset.weight) : '');
-    }
-  };
+  const todayEntries = allEntries.filter((e) => e.date === today());
+  const workoutDone = todayEntries.length > 0 && todayEntries.every((e) => e.completed);
+  const muscleGroupsTrained = Array.from(new Set(todayEntries.map((e) => e.muscle_group)));
 
   const handleAddExercise = () => {
     if (!currentExercise || !muscleGroup || !sets || !reps) return;
-
-    const newExercise: Exercise = {
-      id: Date.now().toString(),
-      name: currentExercise,
-      muscleGroup,
-      sets: parseInt(sets),
-      reps: parseInt(reps),
-      weight: parseFloat(weight) || 0
-    };
-
-    setExercises([...exercises, newExercise]);
-    setCurrentExercise('');
-    setMuscleGroup('');
-    setSets('');
-    setReps('');
-    setWeight('');
-
-    toast({
-      title: "Exercise added!",
-      description: `${newExercise.name} (${newExercise.muscleGroup}) - ${newExercise.sets}x${newExercise.reps}`,
-    });
-
-    console.log('Exercise added:', newExercise);
+    addExercise.mutate(
+      {
+        name: currentExercise,
+        muscle_group: muscleGroup,
+        sets: parseInt(sets),
+        reps: parseInt(reps),
+        weight_kg: parseFloat(weight) || 0,
+      },
+      {
+        onSuccess: () => {
+          toast({
+            title: 'Exercise added!',
+            description: `${currentExercise} (${muscleGroup}) - ${sets}x${reps}`,
+          });
+          setCurrentExercise('');
+          setMuscleGroup('');
+          setSets('');
+          setReps('');
+          setWeight('');
+        },
+        onError: (error) =>
+          toast({ title: 'Could not save', description: (error as Error).message, variant: 'destructive' }),
+      },
+    );
   };
 
-  const muscleGroupsTrained = Array.from(new Set(exercises.map((ex) => ex.muscleGroup)));
-
-  const removeExercise = (id: string) => {
-    setExercises(exercises.filter(ex => ex.id !== id));
-  };
-
-  const finishWorkout = async () => {
-    if (exercises.length === 0) return;
-
-    const date = new Date().toISOString().split('T')[0];
-
-    if (sheetStatus?.connected && sheetStatus.settings?.spreadsheet_id) {
-      const tab = sheetStatus.settings.workouts_tab ?? 'Workouts';
-      try {
-        await appendToSheet.mutateAsync({
-          tab: `${tab} Log`,
-          values: exercises.map((ex) => [date, ex.name, ex.muscleGroup, ex.sets, ex.reps, ex.weight]),
-        });
-      } catch (error) {
+  const finishWorkout = () => {
+    if (todayEntries.length === 0) return;
+    setDone.mutate(true, {
+      onSuccess: () =>
         toast({
-          title: 'Saved locally only',
-          description: (error as Error).message,
-          variant: 'destructive',
-        });
-      }
-    }
-
-    toast({
-      title: "Workout completed!",
-      description: `Great job! ${exercises.length} exercises logged.`,
+          title: 'Workout completed!',
+          description: `Great job! ${todayEntries.length} exercises logged.`,
+        }),
+      onError: (error) =>
+        toast({ title: 'Could not save', description: (error as Error).message, variant: 'destructive' }),
     });
-
-    setWorkoutDone(true);
-    setExercises([]);
   };
 
   return (
     <Card className="h-fit">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <span className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-green-600" />
-            Workout Logger
-          </span>
+          <Activity className="h-5 w-5 text-green-600" />
+          Workout Logger
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -153,7 +111,12 @@ export const WorkoutLogger = () => {
               </p>
             </div>
           </div>
-          <Button variant="ghost" size="sm" onClick={() => setWorkoutDone(!workoutDone)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={todayEntries.length === 0 || setDone.isPending}
+            onClick={() => setDone.mutate(!workoutDone)}
+          >
             {workoutDone ? 'Undo' : 'Mark done'}
           </Button>
         </div>
@@ -177,9 +140,9 @@ export const WorkoutLogger = () => {
 
           <div className="col-span-2">
             <Label>Exercise</Label>
-            <Select value={currentExercise} onValueChange={handleSelectExercise}>
+            <Select value={currentExercise} onValueChange={setCurrentExercise}>
               <SelectTrigger>
-                <SelectValue placeholder={fromSheet ? 'Select from your sheet' : 'Select exercise'} />
+                <SelectValue placeholder="Select exercise" />
               </SelectTrigger>
               <SelectContent>
                 {exerciseOptions.map((exercise) => (
@@ -190,29 +153,17 @@ export const WorkoutLogger = () => {
               </SelectContent>
             </Select>
           </div>
-          
+
           <div>
             <Label htmlFor="sets">Sets</Label>
-            <Input
-              id="sets"
-              type="number"
-              value={sets}
-              onChange={(e) => setSets(e.target.value)}
-              placeholder="3"
-            />
+            <Input id="sets" type="number" value={sets} onChange={(e) => setSets(e.target.value)} placeholder="3" />
           </div>
-          
+
           <div>
             <Label htmlFor="reps">Reps</Label>
-            <Input
-              id="reps"
-              type="number"
-              value={reps}
-              onChange={(e) => setReps(e.target.value)}
-              placeholder="12"
-            />
+            <Input id="reps" type="number" value={reps} onChange={(e) => setReps(e.target.value)} placeholder="12" />
           </div>
-          
+
           <div className="col-span-2">
             <Label htmlFor="exercise-weight">Weight (kg) - Optional</Label>
             <Input
@@ -226,46 +177,40 @@ export const WorkoutLogger = () => {
           </div>
         </div>
 
-        {fromSheet && (
-          <p className="text-xs text-emerald-700">Routine loaded from your Google Sheet.</p>
-        )}
-
-        <Button onClick={handleAddExercise} className="w-full" variant="outline">
+        <Button onClick={handleAddExercise} className="w-full" variant="outline" disabled={addExercise.isPending}>
           <Plus className="h-4 w-4 mr-2" />
           Add Exercise
         </Button>
 
-        {exercises.length > 0 && (
+        {todayEntries.length > 0 && (
           <div className="space-y-2">
             <h4 className="font-medium text-sm text-gray-700">Today's Workout</h4>
-            {exercises.map((exercise) => (
+            {todayEntries.map((exercise) => (
               <div key={exercise.id} className="flex items-center justify-between p-2 bg-gray-50 rounded">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-medium">{exercise.name}</span>
                     <Badge variant="secondary" className="gap-1">
                       <Dumbbell className="h-3 w-3" />
-                      {exercise.muscleGroup}
+                      {exercise.muscle_group}
                     </Badge>
                   </div>
                   <div className="text-sm text-gray-600">
                     {exercise.sets}x{exercise.reps}
-                    {exercise.weight > 0 && ` @ ${exercise.weight}kg`}
+                    {exercise.weight_kg > 0 && ` @ ${exercise.weight_kg}kg`}
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => removeExercise(exercise.id)}
-                >
+                <Button variant="ghost" size="sm" onClick={() => deleteExercise.mutate(exercise.id)}>
                   <Trash2 className="h-4 w-4 text-red-500" />
                 </Button>
               </div>
             ))}
-            
-            <Button onClick={finishWorkout} className="w-full mt-3">
-              Complete Workout
-            </Button>
+
+            {!workoutDone && (
+              <Button onClick={finishWorkout} className="w-full mt-3" disabled={setDone.isPending}>
+                Complete Workout
+              </Button>
+            )}
           </div>
         )}
       </CardContent>
