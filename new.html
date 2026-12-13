@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepTogether</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.theme=localStorage.getItem("rt-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")</script>
+<style>
+:root{--bg:#f0f2f5;--card:#fff;--card2:#f0f2f5;--hover:#e6e8eb;--line:#dddfe2;--text:#1c1e21;--mute:#65676b;--neon:#16a34a;--neon-d:#b7e2c4;--on:#fff;--inset:#f0f2f5;--sys:#e8f6ec;--bad:#d93025;color-scheme:light}
+:root[data-theme=dark]{--bg:#0b0b0c;--card:#17181a;--card2:#242628;--hover:#2c2e31;--line:#2c2e31;--text:#e6e8ec;--mute:#9a9ea5;--neon:#7dff4f;--neon-d:#24471c;--on:#08170a;--inset:#202224;--sys:#14241a;--bad:#ff6b5e;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.2px}h2{font-size:1.4rem;margin:0 0 .8rem}h3{font-size:1.05rem;margin:0 0 .5rem}
+a{color:var(--neon)}:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:.8rem;padding:0 1rem;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{background:none;border:0;padding:0;font:800 1.45rem Inter;letter-spacing:-.6px;color:var(--text);cursor:pointer}.brand b{color:var(--neon)}
+.find{display:flex;align-items:center;gap:.5rem;width:260px;background:var(--card2);border:0;border-radius:99px;color:var(--mute);padding:.5rem 1rem;font:inherit}
+.tacts{margin-left:auto;display:flex;gap:.45rem;align-items:center}
+.ib{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:0;color:var(--text);padding:0;cursor:pointer}.ib:hover{background:var(--hover)}
+.nb{position:absolute;top:-2px;right:-2px;background:var(--bad);color:#fff;border-radius:99px;font-size:.68rem;font-weight:700;padding:0 .35rem;line-height:1.3}
+.lvchip{font-weight:600;font-size:.85rem;color:var(--neon);background:var(--sys);border-radius:99px;padding:.25rem .7rem}
+/* columns */
+.cols{display:grid;grid-template-columns:250px minmax(0,680px) 310px;gap:1.2rem;justify-content:center;padding:1rem;align-items:start}
+.side,.rail{position:sticky;top:72px;max-height:calc(100vh - 84px);overflow-y:auto}
+.main{min-width:0;padding-bottom:3rem}
+.pc{display:flex;align-items:center;gap:.7rem;width:100%;background:none;border:0;border-radius:10px;padding:.5rem;text-align:left;color:var(--text);cursor:pointer}.pc:hover,.nv:hover{background:var(--hover)}
+.sg{margin:.9rem 0 .2rem;padding:0 .6rem;color:var(--mute);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.nv{display:flex;align-items:center;gap:.7rem;width:100%;background:none;border:0;border-radius:10px;color:var(--text);padding:.4rem .5rem;font:600 .95rem Inter;cursor:pointer;text-align:left}
+.nv .ic{width:36px;height:36px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:0 0 auto}
+.nv.on{background:var(--sys);color:var(--neon)}.nv.on .ic{background:var(--neon);color:var(--on)}
+.bnav{display:none}
+@media(max-width:1199px){.cols{grid-template-columns:240px minmax(0,680px)}.rail{display:none}}
+@media(min-width:1200px){.dupe{display:none}}
+@media(max-width:899px){
+  .cols{display:block;padding:.7rem .6rem 6rem}.side,.find{display:none}.lvchip{display:none}
+  .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:flex-end;background:var(--card);border-top:1px solid var(--line);padding:.3rem 0 calc(.3rem + env(safe-area-inset-bottom,0px))}
+  .bnav button{background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:1px;font:600 .68rem Inter;padding:.3rem .8rem;cursor:pointer}.bnav button.on{color:var(--neon);background:none}
+  .bnav .fab{margin-top:-20px;width:56px;height:56px;border-radius:50%;background:var(--neon);color:var(--on);justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0}.bnav .fab.on{color:var(--on);background:var(--neon)}
+}
+/* components */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:.9rem}
+.card.warn{border-color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem;margin-bottom:.9rem}.grid>.card{margin:0}
+.big{font:800 2.1rem/1.1 Inter;color:var(--neon);letter-spacing:-1px}.mute{color:var(--mute);font-size:.9rem}
+button,.btn{background:var(--card2);color:var(--text);border:0;border-radius:8px;padding:.55rem .95rem;font:600 .9rem Inter;cursor:pointer}
+button:hover{background:var(--hover)}button:disabled{opacity:.45;cursor:not-allowed}
+button.pri,button.on{background:var(--neon);color:var(--on)}button.pri:hover{filter:brightness(1.06);background:var(--neon)}
+button.sm{padding:.3rem .65rem;font-size:.84rem}button.danger{color:var(--bad)}
+input,select,textarea{background:var(--inset);color:var(--text);border:1px solid transparent;border-radius:10px;padding:.6rem .75rem;font:inherit;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:0}textarea{resize:vertical}
+label{display:block;margin:.7rem 0 .2rem;color:var(--mute);font-size:.88rem;font-weight:500}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+.bar{height:8px;background:var(--card2);border-radius:6px;overflow:hidden;margin:.5rem 0}.bar i{display:block;height:100%;background:var(--neon);border-radius:6px;transition:width .5s}
+.item{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.65rem 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
+.pill{display:inline-block;font-size:.74rem;font-weight:600;padding:.05rem .55rem;background:var(--sys);color:var(--neon);border-radius:99px}
+.rank{display:inline-block;background:var(--neon);color:var(--on);border-radius:6px;padding:0 .5rem;font-weight:800;font-size:.85rem}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--card2);color:var(--neon);font-weight:700;flex:0 0 auto}
+.dots{display:flex;gap:5px}.dots i{width:11px;height:11px;border-radius:50%;background:var(--card2)}.dots i.on{background:var(--neon)}
+.cmp{position:relative;aspect-ratio:3/4;max-width:420px;margin:.6rem auto;overflow:hidden;border-radius:12px;background:#000}.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.7rem}.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
+.sel{outline:3px solid var(--neon);border-radius:10px}svg{max-width:100%}
+.vs{display:grid;grid-template-columns:1fr 110px 1fr;gap:.4rem;align-items:center;margin:.4rem 0;text-align:center}.vs .a{text-align:right}.vs span:last-child{text-align:left}.vs b.win{color:var(--neon)}
+.sys{background:linear-gradient(160deg,var(--sys),var(--card) 70%)}
+.lv{font:800 3.4rem/1 Inter;color:var(--neon);letter-spacing:-2px}
+.attrs{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin-top:.8rem}.attrs div{background:var(--card2);border-radius:8px;padding:.35rem .6rem;display:flex;justify-content:space-between;font-size:.9rem}.attrs b{color:var(--mute);font-weight:600}
+#toast{position:fixed;left:50%;bottom:6rem;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:.65rem 1.1rem;border-radius:10px;display:none;z-index:60;max-width:90vw;font-weight:500}#toast.err{background:var(--bad);color:#fff}
+.lvl-ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.7)}
+.lvl-ov .box{text-align:center;padding:2rem;border-radius:20px;background:var(--card);max-width:340px;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.lvl-ov .n{font:800 6rem/1 Inter;color:var(--neon)}@keyframes pop{from{transform:scale(.6);opacity:0}}
+.ach{opacity:.45}.ach.on{opacity:1}
+.seg{display:inline-flex;background:var(--card2);border-radius:10px;padding:3px;margin-bottom:.9rem;flex-wrap:wrap}.seg button{background:none;border-radius:8px}.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+/* rank path */
+.path{position:relative;margin:.5rem 0 1rem;padding-left:34px}.path:before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.rk{position:relative;margin-bottom:.8rem}
+.rk .node{position:absolute;left:-34px;top:10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--line);font:700 .78rem Inter;color:var(--mute)}
+.rk.done .node{background:var(--neon);border-color:var(--neon);color:var(--on)}.rk.now .node{border-color:var(--neon);color:var(--neon);box-shadow:0 0 0 4px var(--sys)}
+.rk details{background:var(--card);border:1px solid var(--line);border-radius:12px}.rk.now details{border-color:var(--neon-d)}.rk.lock details{opacity:.6}
+.rk summary{list-style:none;cursor:pointer;padding:.85rem 1rem;display:flex;gap:.8rem;align-items:center}.rk summary::-webkit-details-marker{display:none}
+.emb{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font:800 1.05rem Inter;color:#08170a;flex:0 0 auto}img.emb{object-fit:cover}.hero{width:88px;height:88px;border-radius:18px;font-size:2rem}
+.rk .nm{font:700 1.1rem Inter}.rk .body{padding:0 1rem 1rem}
+.lrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.5rem;margin-top:.7rem}
+.lr{display:flex;gap:.7rem;align-items:center;padding:.5rem;border:1px solid var(--line);border-radius:12px}.lr.r{border-color:var(--neon-d);background:var(--sys)}.lr.c{border-color:var(--neon)}.lr.l{opacity:.55}
+/* feed */
+.stories{display:flex;gap:.9rem;overflow-x:auto;padding:.2rem .1rem .9rem;scrollbar-width:none}
+.st{flex:0 0 auto;width:64px;background:none;border:0;padding:0;text-align:center;font-size:.74rem;color:var(--text);font-weight:500}.st:hover{background:none}
+.ring{display:inline-block;padding:3px;border-radius:50%;background:conic-gradient(var(--neon),#5aa2ff,var(--neon));margin-bottom:2px}.ring>*{border:3px solid var(--card);border-radius:50%;display:flex}
+.comp{display:flex;gap:.7rem;align-items:center}.fake{flex:1;background:var(--card2);border-radius:99px;text-align:left;color:var(--mute);padding:.7rem 1rem;font-weight:500}
+.post{padding:0;overflow:hidden}.post .hd{display:flex;gap:.7rem;align-items:center;padding:.8rem 1rem}.post .hd a{color:var(--text);font-weight:700;text-decoration:none}
+.post .msg{padding:0 1rem .8rem;font-size:1rem;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.wkc{display:flex;gap:.7rem;align-items:center;background:var(--sys);border-left:4px solid var(--neon);border-radius:8px;padding:.7rem .9rem;font-weight:600;white-space:normal}.wkc svg{color:var(--neon)}
+img.pm{width:100%;max-height:560px;object-fit:cover;display:block;border-radius:0}
+.acts{display:flex;gap:.1rem;padding:.3rem .6rem}.ab{background:none;padding:.4rem .5rem;color:var(--text);border-radius:99px}.ab.on{color:var(--neon);background:none}.ab.on svg{fill:var(--neon)}
+.likes{padding:0 1rem;font-weight:700;font-size:.88rem}.cms{padding:.2rem 1rem}.cm{padding:.15rem 0;font-size:.93rem}
+.lnk{background:none;color:var(--mute);padding:.1rem .3rem;font-weight:600}.lnk:hover{background:none;color:var(--text)}
+.cin{display:flex;gap:.4rem;align-items:center;border-top:1px solid var(--line);margin-top:.5rem;padding:.4rem .8rem}.cin input{background:none;border:0;padding:.4rem}.cin .lnk{color:var(--neon)}
+/* quick links, charts, calendar */
+.sc{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:.9rem}.sc button{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.7rem .3rem;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.8rem}
+.sc .ic{width:40px;height:40px;border-radius:50%;background:var(--sys);color:var(--neon);display:grid;place-items:center}
+svg.ch{width:100%;height:auto;display:block}.br{fill:var(--neon);opacity:.85}.ax{fill:var(--mute);font-size:9px}.charts .big{font-size:1.8rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal .hd{text-align:center;color:var(--mute);font-size:.8rem}
+.cd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;aspect-ratio:1;padding:2px;border-radius:10px;background:var(--card2)}
+.cd.sel2{box-shadow:0 0 0 2px var(--neon)}.cd.tod span:first-child{color:var(--neon);font-weight:800}.cd.blank{visibility:hidden}
+.dt{display:flex;gap:2px;min-height:6px}.dt i{width:6px;height:6px;border-radius:50%}.d1{background:var(--neon)}.d2{background:#5aa2ff}.d3{background:#b58cff}.d4{background:#ffc857}.d5{background:#ff8a65}
+.leg{display:flex;gap:.8rem;flex-wrap:wrap;margin:.6rem 0;font-size:.82rem;color:var(--mute)}.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.arow{padding:.8rem}.arow .row{align-items:flex-end}
+/* train: stepper, session, wizard */
+.stp{display:flex;align-items:stretch;background:var(--card2);border-radius:10px;overflow:hidden;min-width:0}
+.stp button{width:40px;border-radius:0;background:transparent;font-size:1.25rem;padding:0;color:var(--neon)}.stp button:active{background:var(--hover)}
+.stp input{border:0;border-radius:0;background:transparent;text-align:center;min-width:0;width:100%;font-weight:700;font-size:1.05rem;padding:.55rem 0}
+.xc .xn{font-weight:700;font-size:1.05rem;background:transparent;padding-left:0}
+.sh,.setrow{display:grid;grid-template-columns:26px 1fr 1fr 46px;gap:.5rem;align-items:center}.sh{margin-top:.5rem;color:var(--mute);font-size:.78rem;font-weight:600}
+.setrow{margin-top:.45rem}.setrow>b{color:var(--mute);text-align:center}
+.setrow .ok{width:46px;height:42px;border-radius:10px;padding:0;font-size:1.1rem;color:var(--mute)}.setrow.done .ok{background:var(--neon);color:var(--on)}.setrow.done .stp{opacity:.6}
+.stime{font:800 1.6rem Inter;color:var(--neon);letter-spacing:-.5px}
+.rest{position:fixed;right:1rem;bottom:6rem;z-index:30;background:var(--text);color:var(--bg);border-radius:99px;padding:.5rem .6rem .5rem 1rem;display:flex;gap:.6rem;align-items:center;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3)}.rest button{background:rgba(128,128,128,.3);color:inherit;padding:.25rem .6rem;border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}.chip{padding:.65rem 1.1rem;border-radius:99px;background:var(--card2);font-size:.95rem}.chip.on{background:var(--neon);color:var(--on)}
+.wz-dots{display:flex;gap:5px;margin-bottom:.8rem}.wz-dots i{height:5px;flex:1;border-radius:3px;background:var(--card2)}.wz-dots i.on{background:var(--neon)}
+.rx{display:grid;grid-template-columns:1fr 112px 112px auto;gap:.4rem;align-items:center;margin-top:.45rem}
+@media(max-width:560px){.rx{grid-template-columns:1fr 1fr;}.rx .rn{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"><\/script>')</script>
+<script>
+// 1. Paste your Supabase values (Project Settings > API). Use the anon key only.
+const SB_URL = 'https://xmopzkwndamntnaavuqo.supabase.co';
+const SB_KEY = 'sb_publishable_b3V1G75eiT9oi-2r8Q5Dhg_VN18XImX';
+
+let sb;
+window.addEventListener('error', e => { const a = document.getElementById('app'); if (a && !a.innerHTML.trim()) a.innerHTML = '<div class="card warn"><h2>Something went wrong</h2><p>' + String(e.message).replace(/</g, '&lt;') + '</p></div>'; });
+let user, prof, tab = 'today', data = { w: [], wl: [], sc: [] };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => new Date().toLocaleDateString('en-CA');
+const addDays = (d, n) => { const x = new Date(d + 'T00:00'); x.setDate(x.getDate() + n); return x.toLocaleDateString('en-CA'); };
+const weekStart = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7 * back); d.setHours(0, 0, 0, 0); return d; };
+const fmt = d => new Date(d.length > 10 ? d : d + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+function toast(m, err) { const t = $('#toast'); t.textContent = m; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', err ? 8000 : 3500); }
+
+/* ---------- auth ---------- */
+function authView(mode) {
+  const up = mode === 'up';
+  $('#app').innerHTML = `<header><div class="brand">Rep<b>Together</b></div></header>
+  <div class="card"><h2>${up ? 'Create your character' : 'Welcome back'}</h2>
+  <form id="af" novalidate>
+  ${up ? `<label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
+  <label for="un">Username (3-20 letters, numbers, underscores)</label><input id="un" maxlength="20" autocomplete="username" required>`
+  : `<label for="id">Email address or username</label><input id="id" autocomplete="username" required>`}
+  <label for="pw">Password (8+ characters)</label><input id="pw" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" required>
+  ${up ? '<label for="pw2">Confirm password</label><input id="pw2" type="password" autocomplete="new-password" required>' : ''}
+  <div class="row" style="margin-top:1rem"><button class="pri" id="go" type="submit">${up ? 'Create account' : 'Log in'}</button>
+  <button type="button" id="sw">${up ? 'I have an account' : 'Create account'}</button></div></form>
+  ${up ? '' : '<p class="mute"><a href="#" id="fg" style="color:var(--neon)">Forgot password?</a></p>'}</div>`;
+  $('#sw').onclick = () => authView(up ? '' : 'up');
+  $('#af').onsubmit = async e => {
+    e.preventDefault(); const go = $('#go'); go.disabled = true;
+    try { await (up ? signUp() : signIn()); } catch (er) { toast(er.message, 1); } finally { go.disabled = false; }
+  };
+  const fg = $('#fg'); if (fg) fg.onclick = async e => { e.preventDefault();
+    const v = $('#id').value.trim(); if (!v.includes('@')) return toast('Enter your email address in the first field to reset your password.', 1);
+    const { error } = await sb.auth.resetPasswordForEmail(v, { redirectTo: location.href.split('#')[0] });
+    toast(error ? error.message : 'If that email has an account, a reset link is on its way.', !!error); };
+}
+async function signIn() {
+  const identifier = $('#id').value.trim(), password = $('#pw').value;
+  if (!identifier || !password) throw new Error('Enter your email or username and your password.');
+  if (identifier.includes('@')) { // plain Supabase Auth
+    const { error } = await sb.auth.signInWithPassword({ email: identifier, password });
+    if (error) throw new Error(/confirm/i.test(error.message) ? 'Confirm your email first, then log in.' : 'Invalid login credentials');
+    return;
+  }
+  const { data, error } = await sb.functions.invoke('login', { body: { identifier, password } });
+  let msg = 'Invalid login credentials';
+  if (error) { try { const b = await error.context.json(); if (b.error) msg = b.error; } catch (e) { } throw new Error(msg); }
+  const r = await sb.auth.setSession(data.session); if (r.error) throw new Error(msg);
+}
+async function signUp() {
+  const email = $('#em').value.trim(), un = $('#un').value.trim().toLowerCase(), pw = $('#pw').value;
+  if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Enter a valid email address.');
+  if (!/^[a-z0-9_]{3,20}$/.test(un)) throw new Error('Username must be 3-20 letters, numbers or underscores.');
+  if (pw.length < 8 || !/[a-zA-Z]/.test(pw) || !/\d/.test(pw)) throw new Error('Password needs 8+ characters with a letter and a number.');
+  if (pw !== $('#pw2').value) throw new Error('Passwords do not match.');
+  const ok = await sb.rpc('username_available', { u: un });
+  if (ok.error) throw ok.error; if (!ok.data) throw new Error('That username is taken.');
+  const { data: d, error } = await sb.auth.signUp({ email, password: pw, options: { data: { username: un }, emailRedirectTo: location.href.split('#')[0] } });
+  if (error) throw new Error(/already/i.test(error.message) ? 'An account with that email already exists.' : /database/i.test(error.message) ? 'Could not create the account. Try a different username.' : error.message);
+  if (!d.session) toast('Check your email to confirm your account, then log in.');
+}
+
+/* ---------- data ---------- */
+async function load() {
+  const since = addDays(today(), -60);
+  const [w, wl, sc, p, hb, hl, ps, pg, qs, nt] = await Promise.all([
+    sb.from('workouts').select('*').order('done_at', { ascending: false }).limit(200),
+    sb.from('weight_logs').select('*').order('logged_on'),
+    sb.from('scheduled_workouts').select('*').order('planned_for'),
+    sb.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+    sb.from('habits').select('*').order('created_at'), sb.from('habit_logs').select('*').gte('day', since), sb.rpc('player_stats', { uid: user.id }), sb.rpc('my_progression'), sb.rpc('my_quests'), sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(30)]);
+  let pRow = p.data;
+  if (!pRow && !p.error) {
+    const er = await sb.rpc('ensure_profile');
+    if (er.error) toast('Profile setup failed: ' + er.error.message + ' (run supabase_schema.sql)', 1);
+    else pRow = (await sb.from('profiles').select('*').eq('id', user.id).maybeSingle()).data;
+  }
+  const err = w.error || wl.error || sc.error || p.error;
+  if (err) toast('Could not load data: ' + err.message, 1);
+  data = { w: w.data || [], wl: wl.data || [], sc: sc.data || [], hb: hb.data || [], hl: hl.data || [], ps: (ps.data && ps.data[0]) || null, pg: pg.data || null, qs: qs.data || [], nt: nt.data || [] };
+  if (ps.error || hb.error || pg.error) toast('Run new_fixed.sql, then 002_progression.sql in the Supabase SQL Editor.', 1);
+  const [rc, xr] = await Promise.all([sb.from('rank_config').select('*').order('min_level'), sb.from('xp_rules').select('*')]);
+  data.rc = rc.data || []; data.xr = xr.data || [];
+  const [rt, lc, dl, xt, ad] = await Promise.all([
+    sb.from('routines').select('*').order('created_at'), sb.from('level_characters').select('*').order('level'),
+    sb.from('day_logs').select('*').gte('day', addDays(today(), -60)).order('day'),
+    sb.from('xp_transactions').select('created_at,xp').gte('created_at', new Date(Date.now() - 30 * 864e5).toISOString()),
+    sb.from('admins').select('user_id').maybeSingle()]);
+  if (rt.error || lc.error || dl.error) toast('Run 003_admin_journal_routines.sql in the Supabase SQL Editor.', 1);
+  data.rt = rt.data || []; data.lc = lc.data || []; data.dl = dl.data || []; data.xt = xt.data || []; data.admin = !!ad.data;
+  if (data.admin && !GROUPS[3][1].some(x => x[0] === 'admin')) GROUPS[3][1].push(['admin', 'Admin', 'shield']);
+  prof = pRow || { weekly_target: 3 };
+  levelCheck();
+}
+
+async function act(a, id, v) {
+  let r; const T = 'scheduled_workouts', s = data.sc.find(x => x.id === id);
+  if (a === 'move') r = await sb.from(T).update({ planned_for: v === 'today' ? today() : addDays(today(), 1) }).eq('id', id);
+  else if (a === 'skip') { const reason = prompt('Why skip? (sick, overtime, travel...)'); if (reason === null) return; r = await sb.from(T).update({ status: 'skipped', skip_reason: reason }).eq('id', id); }
+  else if (a === 'done' || a === 'quick') {
+    const q = a === 'quick', r1 = await sb.from('workouts').insert({ user_id: user.id, title: s.title + (q ? ' (short)' : ''), duration_min: q ? 20 : null });
+    if (r1.error) return toast(r1.error.message, 1);
+    r = await sb.from(T).update({ status: 'done' }).eq('id', id);
+  }
+  else if (a === 'hab') { const done = data.hl.some(l => l.habit_id === id && l.day === today()); r = done ? await sb.from('habit_logs').delete().eq('habit_id', id).eq('day', today()) : await sb.from('habit_logs').insert({ habit_id: id, user_id: user.id, day: today() }); }
+  else if (a === 'logv') { const val = parseFloat(document.getElementById('hv-' + id).value); if (!(val > 0) || val > 100000) return toast('Enter a number greater than 0.', 1); r = await sb.from('habit_logs').upsert({ habit_id: id, user_id: user.id, day: today(), value: val }, { onConflict: 'habit_id,day' }); }
+  else if (a === 'delh') { if (!confirm('Delete this habit and its history?')) return; r = await sb.from('habits').delete().eq('id', id); }
+  else if (a === 'claimq') { const c = await sb.rpc('claim_quest', { qkey: id }); if (c.error) return toast(c.error.message, 1); toast(c.data ? 'Quest claimed' : 'Quest is not complete yet.', !c.data); r = null; }
+  else if (a === 'readn') r = await sb.from('notifications').update({ read: true }).eq('read', false);
+  else if (a === 'delw') r = await sb.from('workouts').delete().eq('id', id);
+  else if (a === 'dels') r = await sb.from(T).delete().eq('id', id);
+  else if (a === 'delk') r = await sb.from('weight_logs').delete().eq('id', id);
+  if (r && r.error) return toast(r.error.message, 1);
+  await load(); render();
+}
+
+/* ---------- views ---------- */
+const btn = (a, id, label, v, cls = '') => `<button class="sm ${cls}" data-a="${a}" data-id="${id}" ${v ? `data-v="${v}"` : ''}>${label}</button>`;
+
+function barsSVG(v, lb) {
+  const W = 300, H = 112, n = v.length, mx = Math.max(1, ...v), bw = (W - 12) / n;
+  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart">${v.map((x, i) => { const hh = Math.round(x / mx * (H - 26)); return `<rect class="br" x="${6 + i * bw + bw * .15}" y="${H - 16 - hh}" width="${bw * .7}" height="${x ? Math.max(hh, 2) : 0}" rx="2"><title>${esc(lb[i])}: ${x}</title></rect>`; }).join('')}<text class="ax" x="6" y="${H - 3}">${esc(lb[0])}</text><text class="ax" x="${W - 6}" y="${H - 3}" text-anchor="end">${esc(lb[n - 1])}</text></svg>`;
+}
+function suggest() {
+  const rts = data.rt || []; if (!rts.length) return null;
+  const last = {}; data.w.forEach(w => { if (w.muscle && !last[w.muscle]) last[w.muscle] = w.done_at; });
+  const age = m => last[m] ? (Date.now() - new Date(last[m])) / 864e5 : 14, goal = (prof.fitness_goal || '').toLowerCase(), gk = goal.includes('muscle') ? 'muscle' : goal.includes('fat') || goal.includes('lose') ? 'fat loss' : goal.includes('strong') ? 'strength' : goal.includes('consist') ? 'general' : '';
+  const tdy = data.w.some(w => new Date(w.done_at).toLocaleDateString('en-CA') === today());
+  const sc = rts.map(r => { const ms = r.muscles.length ? r.muscles : ['Full body']; let s = ms.reduce((a, m) => a + Math.min(age(m), 14), 0) / ms.length; ms.forEach(m => { if (age(m) < 2) s -= 8; }); if (gk && gk === r.goal) s += 2; if (tdy && r.goal === 'recovery') s += 6; return { r, s, ms }; }).sort((a, b) => b.s - a.s);
+  const p = sc[(soc.sg || 0) % sc.length], mn = Math.floor(Math.min(...p.ms.map(age)));
+  const why = tdy ? 'You already trained today, so a lighter session fits.' : `${p.ms.join(', ')} ${mn >= 14 ? 'not trained recently' : 'rested for ' + mn + ' day' + (mn === 1 ? '' : 's')}.`;
+  return { r: p.r, why };
+}
+function suggestMini() {
+  const s = suggest(); if (!s) return '';
+  return `<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center"><div style="flex:1;min-width:0"><div class="mute">Suggested workout today</div><b style="font-size:1.15rem">${esc(s.r.name)}</b><div class="mute">${esc(s.why)}</div></div>${sbtn('sgstart', s.r.id, 'Start', '', 'pri')}</div></div>`;
+}
+function chartsCard() {
+  const days = n => [...Array(n)].map((_, i) => addDays(today(), i - n + 1)), ld = d => new Date(d).toLocaleDateString('en-CA');
+  const d30 = days(30), xp = d30.map(d => data.xt.filter(x => ld(x.created_at) === d).reduce((a, x) => a + x.xp, 0));
+  const wk = [...Array(8)].map((_, i) => { const k = 7 - i; return data.w.filter(x => { const t = new Date(x.done_at); return t >= weekStart(k) && t < weekStart(k - 1); }).length; });
+  const d14 = days(14), sl = d14.map(d => { const r = data.dl.find(x => x.day === d); return r && r.sleep_hours ? +r.sleep_hours : 0; }), hb = d14.map(d => data.hl.filter(l => l.day === d).length);
+  const avg = a => { const v = a.filter(x => x > 0); return v.length ? (v.reduce((s, x) => s + x, 0) / v.length).toFixed(1) : '-'; };
+  const lw = data.wl[data.wl.length - 1];
+  return `<h3 style="margin-top:.4rem">Progress at a glance</h3><div class="grid charts">
+  <div class="card"><div class="mute">XP, last 30 days</div><div class="big">${xp.reduce((a, b) => a + b, 0)}</div>${barsSVG(xp, d30.map(fmt))}</div>
+  <div class="card"><div class="mute">Workouts per week (8 weeks)</div><div class="big">${wk[7]}<span class="mute"> this week</span></div>${barsSVG(wk, wk.map((_, i) => i === 7 ? 'This week' : (7 - i) + 'w ago'))}</div>
+  <div class="card"><div class="mute">Weight</div><div class="big">${lw ? lw.kg + ' kg' : '-'}</div>${chart(data.wl.slice(-30))}</div>
+  <div class="card"><div class="mute">Sleep, 14 nights (avg h)</div><div class="big">${avg(sl)}</div>${barsSVG(sl, d14.map(fmt))}</div>
+  <div class="card"><div class="mute">Habit check-ins, 14 days</div><div class="big">${hb.reduce((a, b) => a + b, 0)}</div>${barsSVG(hb, d14.map(fmt))}</div></div>`;
+}
+const MOODS = ['', 'Rough', 'Low', 'Okay', 'Good', 'Great'];
+async function loadMonth() {
+  const cm = soc.cm || today().slice(0, 7), [y, m] = cm.split('-').map(Number), a = `${cm}-01`, b = new Date(y, m, 1).toLocaleDateString('en-CA');
+  const r = await sb.from('day_logs').select('*').gte('day', a).lt('day', b); if (bad(r)) return;
+  data.dl = [...(data.dl || []).filter(x => x.day < a || x.day >= b), ...(r.data || [])];
+}
+function journalView() {
+  const cm = soc.cm || today().slice(0, 7), [y, m] = cm.split('-').map(Number), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, dim = new Date(y, m, 0).getDate(), sel = soc.cd || today();
+  const wd = new Set(data.w.map(w => new Date(w.done_at).toLocaleDateString('en-CA'))), hd = new Set(data.hl.map(l => l.day)), by = {}; data.dl.forEach(r => by[r.day] = r);
+  const cells = [...Array(off)].map(() => '<span class="cd blank"></span>');
+  for (let n = 1; n <= dim; n++) { const d = `${cm}-${String(n).padStart(2, '0')}`, r = by[d];
+    cells.push(`<button class="cd ${d === sel ? 'sel2' : ''} ${d === today() ? 'tod' : ''}" data-s="cday" data-id="${d}" aria-label="${d}"><span>${n}</span><span class="dt">${wd.has(d) ? '<i class="d1"></i>' : ''}${r && (r.journal || r.notes || r.mood) ? '<i class="d2"></i>' : ''}${r && r.sleep_hours != null ? '<i class="d3"></i>' : ''}${hd.has(d) ? '<i class="d4"></i>' : ''}${r && (r.meals || r.calories) ? '<i class="d5"></i>' : ''}</span></button>`); }
+  const d14 = [...Array(14)].map((_, i) => addDays(today(), i - 13)), sl = d14.map(d => by[d] && by[d].sleep_hours ? +by[d].sleep_hours : 0), sv = sl.filter(x => x > 0);
+  const r = by[sel] || {}, nums = (id, l, v, ph, st = 1) => `<div><label for="${id}">${l}</label><input id="${id}" type="number" step="${st}" min="0" value="${v ?? ''}" placeholder="${ph}"></div>`;
+  const dw = data.w.filter(w => new Date(w.done_at).toLocaleDateString('en-CA') === sel);
+  return `<h2>Journal</h2><div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center;justify-content:space-between"><button class="sm" data-s="cmon" data-id="" data-v="-1" aria-label="Previous month">&lsaquo;</button><b style="flex:1;text-align:center">${new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</b><button class="sm" data-s="cmon" data-id="" data-v="1" aria-label="Next month">&rsaquo;</button></div>
+  <div class="cal" style="margin-top:.7rem">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<div class="hd">${x}</div>`).join('')}${cells.join('')}</div>
+  <div class="leg"><span><i class="d1"></i>Workout</span><span><i class="d2"></i>Journal</span><span><i class="d3"></i>Sleep</span><span><i class="d4"></i>Habits</span><span><i class="d5"></i>Food</span></div></div>
+  <div class="card"><h3>Sleep, last 14 nights</h3><div class="mute">${sv.length ? 'Average ' + (sv.reduce((a, b) => a + b, 0) / sv.length).toFixed(1) + ' h over ' + sv.length + ' logged nights' : 'Log sleep below to see your trend.'}</div>${barsSVG(sl, d14.map(fmt))}</div>
+  <div class="card"><h3>${new Date(sel + 'T00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
+  <div class="mute">${dw.length ? 'Workouts: ' + dw.map(w => esc(w.title)).join(', ') : 'No workouts logged this day.'} ${data.hl.filter(l => l.day === sel).length ? '· ' + data.hl.filter(l => l.day === sel).length + ' habit check-ins' : ''}</div>
+  <label for="jm">Mood</label><select id="jm"><option value="">Not set</option>${[1, 2, 3, 4, 5].map(i => `<option value="${i}" ${r.mood === i ? 'selected' : ''}>${i} · ${MOODS[i]}</option>`).join('')}</select>
+  <div class="row">${nums('js', 'Sleep (hours)', r.sleep_hours, '7.5', 0.1)}<div><label for="jq">Sleep quality</label><select id="jq"><option value="">Not set</option>${[1, 2, 3, 4, 5].map(i => `<option value="${i}" ${r.sleep_quality === i ? 'selected' : ''}>${i} of 5</option>`).join('')}</select></div><div><label for="jb">Bedtime</label><input id="jb" type="time" value="${esc((r.bedtime || '').slice(0, 5))}"></div></div>
+  <label for="jf">Food</label><textarea id="jf" rows="2" maxlength="2000" placeholder="Breakfast, lunch, dinner, snacks">${esc(r.meals || '')}</textarea>
+  <div class="row">${nums('jc', 'Calories', r.calories, '2200')}${nums('jw', 'Water (ml)', r.water_ml, '2500', 50)}</div>
+  <label for="jj">Journal</label><textarea id="jj" rows="4" maxlength="4000" placeholder="How did today go?">${esc(r.journal || '')}</textarea>
+  <label for="jn">Notes</label><textarea id="jn" rows="3" maxlength="4000" placeholder="Anything else to remember">${esc(r.notes || '')}</textarea>
+  <div class="row" style="margin-top:.8rem"><button class="pri" id="jsave">Save day</button>${by[sel] ? '<button class="danger" id="jdel">Clear day</button>' : ''}</div></div>`;
+}
+function bindJournal() {
+  const sel = soc.cd || today();
+  $('#jsave').onclick = async () => {
+    const n = id => { const v = $(id).value; return v === '' ? null : +v; }, t = id => $(id).value.trim() || null;
+    const row = { user_id: user.id, day: sel, mood: n('#jm'), sleep_hours: n('#js'), sleep_quality: n('#jq'), bedtime: $('#jb').value || null, meals: t('#jf'), calories: n('#jc'), water_ml: n('#jw'), journal: t('#jj'), notes: t('#jn'), updated_at: new Date().toISOString() };
+    if (row.sleep_hours != null && row.sleep_hours > 24) return toast('Sleep must be between 0 and 24 hours.', 1);
+    if (row.calories != null && row.calories > 20000) return toast('Calories look too high.', 1);
+    const r = await sb.from('day_logs').upsert(row, { onConflict: 'user_id,day' }); if (bad(r)) return;
+    toast('Day saved.'); await loadMonth(); render();
+  };
+  const d = $('#jdel'); if (d) d.onclick = async () => { if (!confirm('Clear everything saved for this day?')) return; if (bad(await sb.from('day_logs').delete().eq('user_id', user.id).eq('day', sel))) return; await loadMonth(); render(); };
+}
+const exToText = a => (a || []).map(e => `${e.name} | ${e.sets || ''} | ${e.reps || ''}`).join('\n');
+const textToEx = t => t.split('\n').map(l => l.split('|').map(s => s.trim())).filter(p => p[0]).map(p => ({ name: p[0], sets: +p[1] || null, reps: +p[2] || null }));
+function fld(f, l, v, ty = 'text', ro = false) { return `<div><label>${l}</label>${ty === 'area' ? `<textarea data-f="${f}" data-ty="ex" rows="4">${esc(v ?? '')}</textarea>` : `<input data-f="${f}" data-ty="${ty}" ${ty === 'num' ? 'type="number"' : ''} value="${esc(v ?? '')}" ${ro ? 'readonly' : ''}>`}</div>`; }
+function adminView() {
+  if (!data.admin) return '<div class="card"><p class="mute">This page is for admins only.</p></div>';
+  const s = soc.at || 'chars', seg = [['chars', 'Characters'], ['game', 'Ranks and XP'], ['achv', 'Achievements'], ['rts', 'Routines'], ['ovw', 'Overview']].map(([k, l]) => `<button data-s="at" data-id="${k}" class="${s === k ? 'on' : ''}">${l}</button>`).join('');
+  let b = '';
+  if (s === 'chars') {
+    const p = soc.ap || 0, lv = [...Array(10)].map((_, i) => p * 10 + i + 1);
+    b = `<p class="mute">One character per level. Upload an image (JPG, PNG or WebP, max 2 MB) and set the name. Levels without a row use the rank default. Page ${p + 1} of 15.</p>` + lv.map(L => { const c = CHI(L), ch = charOf(L);
+      return `<div class="card arow" data-t="level_characters" data-oc="level" data-k='{"level":${L}}'><div class="row" style="flex-wrap:nowrap;align-items:flex-end">${face(ch)}<b style="flex:0 0 auto;width:3.2rem">Lv ${L}</b></div>
+      <div class="row">${fld('name', 'Character name', c && c.name)}${fld('series', 'Series', c && c.series)}</div>${fld('blurb', 'Short description', c && c.blurb)}
+      <div class="row" style="margin-top:.6rem"><div><label>Image</label><input type="file" class="aimg" accept="image/jpeg,image/png,image/webp"></div><button class="pri asave">Save</button>${c ? '<button class="danger adel">Delete</button>' : ''}</div></div>`; }).join('')
+      + `<div class="row">${sbtn('apg', '', 'Previous', '-1')}${sbtn('apg', '', 'Next', '1')}</div>`;
+  } else if (s === 'game') {
+    b = `<h3>Rank thresholds</h3>` + (data.rc || []).map(r => `<div class="card arow" data-t="rank_config" data-oc="rank" data-k='{"rank":"${esc(r.rank)}"}'><div class="row">${fld('rank', 'Rank', r.rank, 'text', true)}${fld('min_level', 'Starts at level', r.min_level, 'num')}<button class="pri asave">Save</button></div></div>`).join('')
+      + `<div class="card arow" data-t="rank_config" data-oc="rank" data-k="{}"><div class="row">${fld('rank', 'New rank name', '')}${fld('min_level', 'Starts at level', '', 'num')}<button class="pri asave">Add</button></div></div>
+      <h3>XP rules</h3>` + (data.xr || []).map(r => `<div class="card arow" data-t="xp_rules" data-oc="source" data-k='{"source":"${esc(r.source)}"}'><div class="row">${fld('source', 'Source', r.source, 'text', true)}${fld('xp', 'XP', r.xp, 'num')}${fld('note', 'Note', r.note)}<button class="pri asave">Save</button></div></div>`).join('')
+      + `<p class="mute">The level curve is fixed in the database function level_for(). Changes here apply to new actions only.</p>`;
+  } else if (s === 'achv') {
+    b = (calc().achievements || []).map(a => `<div class="card arow" data-t="achievements" data-oc="code" data-k='{"code":"${esc(a.code)}"}'><div class="row">${fld('code', 'Code', a.code, 'text', true)}${fld('title', 'Title', a.title)}${fld('detail', 'Description', a.detail)}</div><div class="row" style="margin-top:.5rem"><button class="pri asave">Save</button></div></div>`).join('')
+      + '<p class="mute">New achievements also need an unlock rule in check_achievements() in the database.</p>';
+  } else if (s === 'rts') {
+    b = `<p class="mute">Preset routines every member can start or copy. Exercise lines use: name | sets | reps</p>` + (data.rt || []).filter(r => !r.user_id).concat([{ id: '', name: '', goal: 'general', muscles: [], exercises: [] }]).map(r => `<div class="card arow" data-t="routines" data-oc="id" data-k='${r.id ? JSON.stringify({ id: r.id }) : '{}'}'><div class="row">${fld('name', r.id ? 'Name' : 'New preset name', r.name)}${fld('goal', 'Goal (' + RGOALS.join(', ') + ')', r.goal)}${fld('muscles', 'Muscles (comma separated)', r.muscles.join(', '), 'arr')}</div>${fld('exercises', 'Exercises', exToText(r.exercises), 'area')}<div class="row" style="margin-top:.5rem"><button class="pri asave">${r.id ? 'Save' : 'Add'}</button>${r.id ? '<button class="danger adel">Delete</button>' : ''}</div></div>`).join('');
+  } else {
+    const o = soc.ov; b = o ? `<div class="grid">${Object.entries(o).map(([k, v]) => `<div class="card"><div class="mute">${esc(k.replace(/_/g, ' '))}</div><div class="big">${esc(v)}</div></div>`).join('')}</div><p class="mute">Counts only. Admin rights are granted in the database, never from this app.</p>` : '<p class="mute">Overview is unavailable.</p>';
+  }
+  return `<h2>Admin</h2><div class="seg" style="flex-wrap:wrap">${seg}</div>${b}`;
+}
+function bindAdmin() {
+  const done = async m => { toast(m); await load(); render(); };
+  const collect = row => { const o = {}; row.querySelectorAll('[data-f]').forEach(el => { const v = el.value.trim(), ty = el.dataset.ty; o[el.dataset.f] = ty === 'num' ? (v === '' ? null : +v) : ty === 'arr' ? v.split(',').map(x => x.trim()).filter(Boolean) : ty === 'ex' ? textToEx(el.value) : (v || null); }); return o; };
+  document.querySelectorAll('.asave').forEach(b => b.onclick = async () => {
+    const row = b.closest('.arow'), t = row.dataset.t, k = JSON.parse(row.dataset.k || '{}'), o = { ...collect(row), ...k };
+    if (t === 'level_characters' && !o.name) return toast('Enter a character name.', 1);
+    if (t === 'rank_config' && (!o.rank || !(o.min_level >= 1))) return toast('Rank name and a start level of 1 or more are required.', 1);
+    if (t === 'routines' && (!o.name || o.name.length < 2 || !o.exercises.length)) return toast('Routine needs a name and at least one exercise.', 1);
+    if (t === 'routines') { o.goal = o.goal || 'general'; const r = k.id ? await sb.from(t).update(o).eq('id', k.id) : await sb.from(t).insert({ ...o, user_id: null }); if (bad(r)) return; return done('Saved.'); }
+    if (t === 'xp_rules') o.xp = Math.max(0, o.xp || 0);
+    if (t === 'achievements' || t === 'level_characters') { if (t === 'achievements' && !o.title) return toast('Title is required.', 1); }
+    const r = await sb.from(t).upsert(o, { onConflict: row.dataset.oc }); if (bad(r)) return; done('Saved.');
+  });
+  document.querySelectorAll('.adel').forEach(b => b.onclick = async () => {
+    const row = b.closest('.arow'), k = JSON.parse(row.dataset.k); if (!confirm('Delete this entry?')) return;
+    let q = sb.from(row.dataset.t).delete(); Object.entries(k).forEach(([c, v]) => q = q.eq(c, v)); if (bad(await q)) return; done('Deleted.');
+  });
+  document.querySelectorAll('.aimg').forEach(inp => inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return; const row = inp.closest('.arow'), L = JSON.parse(row.dataset.k).level, name = row.querySelector('[data-f=name]').value.trim();
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) return toast('Use a JPG, PNG or WebP image.', 1);
+    if (f.size > 2097152) return toast('Image must be under 2 MB.', 1); if (!name) { inp.value = ''; return toast('Enter the character name first.', 1); }
+    const path = `level-${L}-${Date.now()}.${f.type.split('/')[1]}`;
+    if (bad(await sb.storage.from('character-images').upload(path, f, { contentType: f.type }))) return;
+    const old = CHI(L) && CHI(L).image_path, r = await sb.from('level_characters').upsert({ level: L, name, series: row.querySelector('[data-f=series]').value.trim() || null, blurb: row.querySelector('[data-f=blurb]').value.trim() || null, image_path: path, updated_at: new Date().toISOString() }, { onConflict: 'level' });
+    if (bad(r)) { await sb.storage.from('character-images').remove([path]); return; } if (old) await sb.storage.from('character-images').remove([old]); done('Image saved.');
+  });
+}
+function shortcuts() { return `<div class="sc">${[['workouts', 'Train', 'train'], ['habits', 'Habits', 'check'], ['journal', 'Journal', 'book'], ['weight', 'Weight', 'scale']].map(([k, l, i]) => `<button data-tab="${k}"><span class="ic">${ic(i)}</span>${l}</button>`).join('')}</div>`; }
+function todayView() {
+  const ws = weekStart(), tgt = prof.weekly_target || 3;
+  const inWeek = i => data.w.filter(x => { const t = new Date(x.done_at); return t >= weekStart(i) && t < weekStart(i - 1); }).length;
+  const count = inWeek(0);
+  let streak = 0;
+  for (let i = 0; i < 52; i++) { if (inWeek(i) >= tgt) streak++; else if (i > 0) break; }
+  const last = data.wl[data.wl.length - 1], tw = prof.weight_target;
+  const missed = data.sc.filter(x => x.status === 'planned' && x.planned_for < today());
+  const todays = data.sc.filter(x => x.status === 'planned' && x.planned_for === today());
+  return sesBanner() + sysCard() + shortcuts() + `<div class="dupe">${suggestMini()}</div>` + chartsCard() + `<div class="dupe">${questsCard()}${habitsMini()}</div>` + `<div class="grid">
+    <div class="card"><div class="mute">This week</div><div class="big">${count}/${tgt}</div>
+      <div class="bar"><i style="width:${Math.min(100, count / tgt * 100)}%"></i></div>
+      <div class="mute">${count >= tgt ? 'Weekly target hit.' : (tgt - count) + ' more to hit your target.'}</div></div>
+    <div class="card"><div class="mute">Weeks in a row on target</div><div class="big">${streak}</div>
+      <div class="mute">One missed day won't break this.</div></div>
+    <div class="card"><div class="mute">Weight</div><div class="big">${last ? last.kg + ' kg' : '-'}</div>
+      <div class="mute">${tw ? 'Target ' + tw + ' kg' + (last ? ' (' + (Math.abs(last.kg - tw)).toFixed(1) + ' kg to go)' : '') : 'Set a target in the Weight tab.'}</div></div></div>
+  ${missed.length ? `<div class="card warn"><h3>Missed, pick a recovery</h3>${missed.map(m => `<div class="item"><div><b>${esc(m.title)}</b><div class="mute">Planned for ${fmt(m.planned_for)}</div></div>
+    <div class="row" style="justify-content:flex-end;flex:0 0 auto">${btn('move', m.id, 'Do today', 'today', 'pri')}${btn('move', m.id, 'Tomorrow', 'tomorrow')}${btn('quick', m.id, '20 min version')}${btn('skip', m.id, 'Skip')}</div></div>`).join('')}</div>` : ''}
+  <div class="card"><h3>Today's plan</h3>${todays.length ? todays.map(m => `<div class="item"><b>${esc(m.title)}</b>${btn('done', m.id, 'Mark done', '', 'pri')}</div>`).join('') : '<p class="mute">Nothing planned for today. Add a workout in the Plan tab.</p>'}</div>`;
+}
+
+const MUSCLES = ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core', 'Full body', 'Cardio'], RGOALS = ['general', 'muscle', 'strength', 'fat loss', 'recovery'];
+const LIB = {
+  Chest: [['Push-up', 'bw'], ['Dumbbell bench press', 'db'], ['Bench press', 'gym'], ['Incline dumbbell press', 'db'], ['Chest dips', 'bw'], ['Cable fly', 'gym'], ['Dumbbell fly', 'db']],
+  Back: [['Pull-up', 'bw'], ['One-arm dumbbell row', 'db'], ['Lat pulldown', 'gym'], ['Barbell row', 'gym'], ['Inverted row', 'bw'], ['Seated cable row', 'gym'], ['Dumbbell pullover', 'db']],
+  Shoulders: [['Pike push-up', 'bw'], ['Dumbbell shoulder press', 'db'], ['Overhead press', 'gym'], ['Lateral raise', 'db'], ['Face pull', 'gym'], ['Rear delt fly', 'db']],
+  Arms: [['Dumbbell curl', 'db'], ['Triceps pushdown', 'gym'], ['Hammer curl', 'db'], ['Bench dips', 'bw'], ['Overhead triceps extension', 'db'], ['Barbell curl', 'gym'], ['Close-grip push-up', 'bw']],
+  Legs: [['Bodyweight squat', 'bw'], ['Goblet squat', 'db'], ['Squat', 'gym'], ['Romanian deadlift', 'db'], ['Lunge', 'bw'], ['Leg press', 'gym'], ['Glute bridge', 'bw'], ['Bulgarian split squat', 'db'], ['Leg curl', 'gym'], ['Calf raise', 'bw']],
+  Core: [['Plank (seconds)', 'bw'], ['Dead bug', 'bw'], ['Leg raise', 'bw'], ['Russian twist', 'db'], ['Cable crunch', 'gym']]
+};
+const TPL = { FB: ['Legs', 'Chest', 'Back', 'Shoulders', 'Core', 'Arms', 'Legs'], PUSH: ['Chest', 'Shoulders', 'Chest', 'Arms', 'Shoulders', 'Arms'], PULL: ['Back', 'Back', 'Shoulders', 'Arms', 'Back', 'Core'], LEG: ['Legs', 'Legs', 'Legs', 'Legs', 'Core', 'Legs'], UP: ['Chest', 'Back', 'Shoulders', 'Back', 'Chest', 'Arms', 'Core'], LOW: ['Legs', 'Legs', 'Legs', 'Legs', 'Core', 'Legs', 'Core'] };
+const TNAME = { FB: 'Full body', PUSH: 'Push day', PULL: 'Pull day', LEG: 'Leg day', UP: 'Upper body', LOW: 'Lower body' };
+function genRoutines(A) {
+  const d = +A.days, split = d === 3 ? (A.exp === 'beg' ? ['FB', 'FB', 'FB'] : ['PUSH', 'PULL', 'LEG']) : ({ 2: ['FB', 'FB'], 4: ['UP', 'LOW', 'UP', 'LOW'], 5: ['PUSH', 'PULL', 'LEG', 'UP', 'LOW'], 6: ['PUSH', 'PULL', 'LEG', 'PUSH', 'PULL', 'LEG'] })[d] || ['FB', 'FB', 'FB'];
+  const n = ({ 30: 4, 45: 5, 60: 6, 90: 7 })[A.time] || 5, allow = ({ gym: ['bw', 'db', 'gym'], db: ['bw', 'db'], bw: ['bw'] })[A.eq] || ['bw'], sets = A.exp === 'adv' ? 4 : 3;
+  const reps = ({ build: 10, fat: 14, strong: 5, active: 12 })[A.goal] || 10, seen = {}, total = {}; split.forEach(k => total[k] = (total[k] || 0) + 1);
+  return split.map(k => {
+    const occ = seen[k] = (seen[k] || 0) + 1, cnt = {}, slots = TPL[k].slice(0, n);
+    (A.focus || []).forEach(m => { if (TPL[k].includes(m) || k === 'FB') slots.push(m); });
+    const ex = slots.slice(0, 8).map((m, i) => {
+      const pool = LIB[m].filter(e => allow.includes(e[1])), idx = ((cnt[m] = (cnt[m] || 0) + 1) - 1 + (occ - 1) * 2) % pool.length, nm = pool[idx][0], sec = /seconds/.test(nm);
+      return { name: nm, sets: sec ? 3 : (A.goal === 'strong' && i < 2 ? 5 : sets), reps: sec ? 40 : (A.goal === 'strong' && i >= 2 ? 8 : reps) };
+    });
+    if (A.goal === 'fat') ex.push({ name: 'Easy cardio (minutes)', sets: 1, reps: 15 });
+    const ms = [...new Set(slots.map(m => k === 'FB' ? 'Full body' : m))];
+    return { name: TNAME[k] + (total[k] > 1 ? ' ' + 'ABC'[occ - 1] : ''), goal: ({ build: 'muscle', fat: 'fat loss', strong: 'strength', active: 'general' })[A.goal] || 'general', muscles: A.goal === 'fat' ? [...ms, 'Cardio'] : ms, exercises: ex };
+  });
+}
+const WZ = [['goal', 'What is your main goal?', [['build', 'Build muscle'], ['fat', 'Lose fat'], ['strong', 'Get stronger'], ['active', 'Stay active']]],
+  ['exp', 'How much training experience do you have?', [['beg', 'Beginner'], ['int', 'Intermediate'], ['adv', 'Advanced']]],
+  ['days', 'How many days a week can you train?', [['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6']]],
+  ['eq', 'What equipment do you have?', [['gym', 'Full gym'], ['db', 'Dumbbells at home'], ['bw', 'Bodyweight only']]],
+  ['time', 'How long is each session?', [['30', '30 min'], ['45', '45 min'], ['60', '60 min'], ['90', '90 min']]],
+  ['focus', 'Any muscles you want to focus on? (pick up to 2, or skip)', ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core'].map(x => [x, x])]];
+function wizardView() {
+  const w = soc.wz, A = w.a, s = w.step, dots = `<div class="wz-dots">${[...Array(7)].map((_, i) => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div>`;
+  if (s < 6) { const [k, q, opts] = WZ[s], ok = k === 'focus' || A[k];
+    return `<div class="card">${dots}<div class="mute">Question ${s + 1} of 6</div><h2 style="margin-top:.2rem">${q}</h2><div class="chips">${opts.map(([v, l]) => `<button class="chip ${k === 'focus' ? (A.focus.includes(v) ? 'on' : '') : (A[k] === v ? 'on' : '')}" data-s="wz" data-id="${k}" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="row" style="justify-content:space-between"><button data-s="${s ? 'wzn' : 'wzx'}" data-id="" data-v="-1">${s ? 'Back' : 'Cancel'}</button><button class="pri" ${ok ? '' : 'disabled'} data-s="wzn" data-id="" data-v="1">${s === 5 ? 'See my plan' : 'Next'}</button></div></div>`; }
+  const rs = genRoutines(A);
+  return `<div class="card">${dots}<h2>Your plan</h2><p class="mute">${rs.length} routines built for ${({ build: 'building muscle', fat: 'losing fat', strong: 'getting stronger', active: 'staying active' })[A.goal]}. You can edit everything afterwards.</p>
+  ${rs.map(r => `<div class="item" style="align-items:flex-start"><div><b>${esc(r.name)}</b> <span class="pill">${esc(r.goal)}</span><div class="mute">${rtLine(r)}</div></div></div>`).join('')}
+  <div class="row" style="justify-content:space-between;margin-top:.8rem"><button data-s="wzn" data-id="" data-v="-1">Back</button><button class="pri" data-s="wzsave" data-id="">Save ${rs.length} routines</button></div></div>`;
+}
+const stp = (val, step, label, attrs) => `<div class="stp" data-step="${step}"><button type="button" data-d="-1" aria-label="Decrease ${label}">&minus;</button><input type="text" inputmode="decimal" ${attrs} value="${val === '' || val == null ? '' : val}" aria-label="${label}" placeholder="0"><button type="button" data-d="1" aria-label="Increase ${label}">+</button></div>`;
+const rtLine = r => (r.exercises || []).map(e => `${esc(e.name)} ${e.sets || '-'}x${e.reps || '-'}`).join(' · ');
+const rxRow = (v = {}) => `<div class="rx"><input class="rn" list="exlib" placeholder="Exercise" aria-label="Exercise" value="${esc(v.name || '')}">${stp(v.sets || 3, 1, 'sets', 'data-k="sets"')}${stp(v.reps || 10, 1, 'reps', 'data-k="reps"')}<button class="sm danger rm" type="button" aria-label="Remove exercise">&times;</button></div>`;
+const readRx = () => [...document.querySelectorAll('#rexs .rx')].map(r => ({ name: r.querySelector('.rn').value.trim(), sets: +r.querySelector('[data-k=sets]').value || 3, reps: +r.querySelector('[data-k=reps]').value || 10 })).filter(e => e.name);
+const fmtT = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const sesKey = () => 'rt-ses-' + user.id, saveSes = () => { try { soc.ses ? localStorage.setItem(sesKey(), JSON.stringify(soc.ses)) : localStorage.removeItem(sesKey()); } catch (e) { } };
+function lastOf(name) { const k = String(name).trim().toLowerCase(); if (!k) return null; for (const w of data.w) { const e = (w.exercises || []).find(x => String(x.name).toLowerCase() === k); if (e) return e; } return null; }
+function newEx(e) { const l = e.name ? lastOf(e.name) : null, n = Math.max(1, e.sets || 3); return { name: e.name || '', sets: [...Array(n)].map(() => ({ kg: l && l.kg ? l.kg : '', reps: e.reps || (l && l.reps) || 10, done: false })) }; }
+function startSession(r) { soc.ses = { title: r ? r.name : '', muscle: r ? (r.muscles[0] || 'Full body') : 'Full body', start: Date.now(), ex: r && r.exercises.length ? r.exercises.map(newEx) : [newEx({})] }; saveSes(); }
+function restoreSes() { if (!soc.ses) try { const s = JSON.parse(localStorage.getItem(sesKey())); if (s && s.ex) soc.ses = s; } catch (e) { } }
+function sesBanner() { restoreSes(); return soc.ses ? `<div class="card sys"><div class="row" style="flex-wrap:nowrap;align-items:center"><div style="flex:1"><b>Workout in progress</b><div class="mute">${esc(soc.ses.title || 'Untitled workout')}</div></div><button class="pri" data-tab="workouts">Resume</button></div></div>` : ''; }
+function sesStats() { let sets = 0, done = 0, vol = 0; soc.ses.ex.forEach(e => e.sets.forEach(s => { sets++; if (s.done) { done++; vol += (+s.reps || 0) * (+s.kg || 0); } })); return { sets, done, vol: Math.round(vol) }; }
+function packEx(e) {
+  const done = e.sets.filter(s => s.done), use = done.length ? done : e.sets.filter(s => +s.reps > 0); if (!e.name.trim() || !use.length) return null;
+  const tr = use.reduce((a, s) => a + (+s.reps || 0), 0), kgw = tr ? use.reduce((a, s) => a + (+s.reps || 0) * (+s.kg || 0), 0) / tr : 0, mx = Math.max(...use.map(s => +s.kg || 0));
+  return { name: e.name.trim(), sets: use.length, reps: Math.round(tr / use.length), kg: Math.round(kgw * 2) / 2 || null, max: mx || null, log: use.map(s => ({ reps: +s.reps || 0, kg: +s.kg || 0 })) };
+}
+function drawSession() {
+  const el = $('#ses'); if (!el || !soc.ses) return; const S = soc.ses, st = sesStats();
+  const ex = S.ex.map((e, i) => { const l = e.name ? lastOf(e.name) : null;
+    return `<div class="card xc"><div class="row" style="flex-wrap:nowrap;align-items:center"><input class="xn" data-k="name" data-i="${i}" list="exlib" placeholder="Exercise name" value="${esc(e.name)}" aria-label="Exercise name"><button class="sm danger" data-act="delex" data-i="${i}" aria-label="Remove exercise">&times;</button></div>
+    ${l ? `<div class="mute">Last time: ${l.sets || '-'} x ${l.reps || '-'}${l.kg ? ' at ' + l.kg + ' kg' : ''}</div>` : ''}<div class="sh"><span>Set</span><span>kg</span><span>Reps</span><span></span></div>
+    ${e.sets.map((s, j) => `<div class="setrow ${s.done ? 'done' : ''}"><b>${j + 1}</b>${stp(s.kg, 2.5, 'weight in kg', `data-k="kg" data-i="${i}" data-j="${j}"`)}${stp(s.reps, 1, 'reps', `data-k="reps" data-i="${i}" data-j="${j}"`)}<button class="ok" data-act="ok" data-i="${i}" data-j="${j}" aria-label="Mark set ${j + 1} done">&#10003;</button></div>`).join('')}
+    <div class="row" style="margin-top:.6rem"><button class="sm" data-act="addset" data-i="${i}">+ Add set</button>${e.sets.length > 1 ? `<button class="sm" data-act="delset" data-i="${i}">Remove last set</button>` : ''}</div></div>`; }).join('');
+  const fin = S.fin ? `<div class="card sys"><h3>Finish workout</h3><div class="mute" id="ssum2">${st.done}/${st.sets} sets done · ${st.vol.toLocaleString()} kg volume</div><label>Duration (minutes)</label>${stp(Math.max(1, Math.round((Date.now() - S.start) / 60000)), 1, 'duration in minutes', 'id="sdur"')}
+    <div class="row" style="margin-top:.8rem"><button data-act="back">Back</button><button class="pri" data-act="save">Save workout</button></div></div>` : `<div class="row"><button data-act="addex">+ Add exercise</button><button class="pri" data-act="finish">Finish workout</button></div>`;
+  el.innerHTML = `<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center"><div style="flex:1"><div class="mute">Workout time</div><div class="stime" id="stime">${fmtT(Math.floor((Date.now() - S.start) / 1000))}</div></div><button class="danger" data-act="discard">Discard</button></div>
+    <div class="row"><input data-k="title" placeholder="Workout name" value="${esc(S.title)}" aria-label="Workout name"><select data-k="muscle" aria-label="Muscle group">${MUSCLES.map(m => `<option ${m === S.muscle ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+    <div class="row" style="margin-top:.5rem"><span class="mute" id="ssum" style="flex:1">${st.done}/${st.sets} sets done</span><label style="margin:0">Rest</label><select id="srest" style="width:auto" aria-label="Rest timer"><option value="0">Off</option>${[30, 60, 90, 120, 180].map(x => `<option value="${x}" ${x === restSec() ? 'selected' : ''}>${x}s</option>`).join('')}</select></div></div>${ex}${fin}<div class="rest" id="rest" hidden><span id="rtime"></span><button data-act="rplus">+15s</button><button data-act="rskip">Skip</button></div>`;
+  clearInterval(soc._tm); soc._tm = setInterval(() => { const t = $('#stime'); if (!t || !soc.ses) { clearInterval(soc._tm); return; } t.textContent = fmtT(Math.floor((Date.now() - soc.ses.start) / 1000)); tickRest(); }, 1000);
+}
+const restSec = () => { const v = +localStorage.getItem('rt-rest'); return isNaN(v) || localStorage.getItem('rt-rest') === null ? 60 : v; };
+function tickRest() { const r = $('#rest'); if (!r) return; if (!soc.rEnd) { r.hidden = true; return; } const left = Math.ceil((soc.rEnd - Date.now()) / 1000); if (left <= -3) { soc.rEnd = 0; r.hidden = true; return; } r.hidden = false; $('#rtime').textContent = left > 0 ? 'Rest ' + fmtT(left) : 'Rest over, go!'; if (left === 0 && navigator.vibrate) navigator.vibrate(200); }
+async function saveSession() {
+  const S = soc.ses, dur = Math.max(1, Math.round(parseFloat($('#sdur').value) || 0)), ex = S.ex.map(packEx).filter(Boolean); if (!ex.length) return toast('Mark at least one set done, or enter reps.', 1);
+  const prior = {}; data.w.forEach(w => (w.exercises || []).forEach(e => { const k = String(e.name).toLowerCase(), m = e.max || e.kg || 0; if (m > (prior[k] || 0)) prior[k] = m; }));
+  const prs = ex.filter(e => prior[e.name.toLowerCase()] && e.max > prior[e.name.toLowerCase()]).map(e => e.name);
+  const r = await sb.from('workouts').insert({ user_id: user.id, title: (S.title || '').trim() || 'Workout', muscle: S.muscle, duration_min: dur, exercises: ex }); if (bad(r)) return;
+  clearInterval(soc._tm); soc.ses = null; soc.rEnd = 0; saveSes(); toast(prs.length ? 'Saved. New record: ' + prs.join(', ') : 'Workout saved.'); soc.tt = 'history'; await load(); render();
+}
+function workoutsView() {
+  restoreSes(); const dl = `<datalist id="exlib">${Object.values(LIB).flat().map(e => `<option value="${esc(e[0])}">`).join('')}</datalist>`;
+  if (soc.wz) return wizardView();
+  if (soc.ses) return `<h2>Workout</h2><div id="ses"></div>${dl}`;
+  const re = soc.re, mine = (data.rt || []).filter(r => r.user_id === user.id), pre = (data.rt || []).filter(r => !r.user_id), tt = soc.tt || 'today', s = suggest();
+  const need = !mine.length && !localStorage.getItem('rt-wz-' + user.id);
+  const row = r => `<div class="item" style="align-items:flex-start"><div style="min-width:0"><b>${esc(r.name)}</b> <span class="pill">${esc(r.goal)}</span><div class="mute">${esc(r.muscles.join(', '))} · ${rtLine(r)}</div></div>
+    <div class="row" style="flex:0 0 auto;flex-wrap:nowrap"><button class="sm pri" data-rt="start" data-id="${r.id}">Start</button><button class="sm" data-rt="edit" data-id="${r.id}">${r.user_id ? 'Edit' : 'Copy'}</button>${r.user_id ? `<button class="sm danger" data-rt="del" data-id="${r.id}">Delete</button>` : ''}</div></div>`;
+  const seg = `<div class="seg">${[['today', 'Today'], ['routines', 'Routines'], ['history', 'History']].map(([k, l]) => `<button data-s="tt" data-id="${k}" class="${tt === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const ed = re ? `<div class="card" id="redit"><h2>${re.id ? 'Edit routine' : 'New routine'}</h2><label for="rn">Name</label><input id="rn" maxlength="60" value="${esc(re.name || '')}">
+    <label for="rg">Goal</label><select id="rg">${RGOALS.map(g => `<option ${g === re.goal ? 'selected' : ''}>${g}</option>`).join('')}</select>
+    <label>Muscle groups</label><div class="chips" id="rmu">${MUSCLES.map(m => `<label class="chip ${re.muscles.includes(m) ? 'on' : ''}" style="margin:0;cursor:pointer;color:inherit"><input type="checkbox" hidden value="${m}" ${re.muscles.includes(m) ? 'checked' : ''}>${m}</label>`).join('')}</div>
+    <label>Exercises (sets and reps)</label><div id="rexs">${(re.exercises.length ? re.exercises : [{}]).map(rxRow).join('')}</div>
+    <div class="row" style="margin-top:.8rem"><button id="raddex">+ Add exercise</button><button class="pri" id="rsave">Save routine</button><button id="rcancel">Cancel</button></div></div>` : '';
+  let body = '';
+  if (tt === 'today') body = (need ? `<div class="card sys"><h2>Build your routine</h2><p class="mute">Answer 6 quick questions and we will create a plan that fits your goal, schedule and equipment.</p><div class="row"><button class="pri" data-s="wzstart" data-id="">Start questions</button><button data-s="wzskip" data-id="">Not now</button></div></div>` : '')
+    + (s ? `<div class="card sys"><div class="mute">Suggested for today</div><h2 style="margin:.2rem 0">${esc(s.r.name)}</h2><div class="mute">${esc(s.why)}</div><div class="mute" style="margin:.4rem 0">${rtLine(s.r)}</div><div class="row"><button class="pri" data-rt="start" data-id="${s.r.id}">Start this workout</button><button data-rt="next">Show another</button></div></div>` : '')
+    + `<div class="card"><div class="row" style="align-items:center"><div><b>Start from scratch</b><div class="mute">Add exercises as you go. Reps and weight use big +/- buttons.</div></div><button class="pri" data-rt="empty">Empty workout</button></div></div>`;
+  else if (tt === 'routines') body = ed + `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">My routines</h3><button class="pri" data-rt="new">New</button></div>${mine.map(row).join('') || '<p class="mute">None yet.</p>'}<div class="row" style="margin-top:.7rem"><button data-s="wzstart" data-id="">Build with questions</button></div></div><div class="card"><h3>Presets</h3>${pre.map(row).join('') || '<p class="mute">No presets yet.</p>'}</div>`;
+  else body = prCard() + `<div class="card"><h3>History</h3>${data.w.length ? data.w.map(w => `<div class="item" style="align-items:flex-start"><div><b>${esc(w.title)}</b> <span class="mute">${fmt(w.done_at)}${w.muscle ? ', ' + esc(w.muscle) : ''}${w.duration_min ? ', ' + w.duration_min + ' min' : ''}</span>
+    <div class="mute">${(w.exercises || []).map(e => `${esc(e.name)} ${e.log ? e.log.map(l => l.reps + 'x' + l.kg).join(', ') : (e.sets || '-') + 'x' + (e.reps || '-') + (e.kg ? ' @ ' + e.kg + 'kg' : '')}`).join(' | ')}</div></div>${btn('delw', w.id, 'Delete', '', 'danger')}</div>`).join('') : '<p class="mute">No workouts yet.</p>'}</div>`;
+  return `<h2>Train</h2>${seg}${body}${dl}`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('.stp button'); if (!b) return; const inp = b.parentElement.querySelector('input'), st = +b.parentElement.dataset.step || 1; let v = parseFloat(String(inp.value).replace(',', '.')); if (isNaN(v)) v = 0; inp.value = Math.max(0, Math.round((v + (+b.dataset.d) * st) * 100) / 100); inp.dispatchEvent(new Event('input', { bubbles: true })); });
+function bindWorkouts() {
+  const ses = $('#ses');
+  if (ses) {
+    drawSession(); const S = soc.ses, num = v => { const x = parseFloat(String(v).replace(',', '.')); return isNaN(x) ? '' : Math.max(0, x); };
+    ses.oninput = e => { const t = e.target, k = t.dataset.k; if (!k) return; if (k === 'name') S.ex[+t.dataset.i].name = t.value; else if (k === 'title') S.title = t.value; else if (k === 'kg' || k === 'reps') S.ex[+t.dataset.i].sets[+t.dataset.j][k] = num(t.value); saveSes(); const s = sesStats(); const a = $('#ssum'); if (a) a.textContent = `${s.done}/${s.sets} sets done`; };
+    ses.onchange = e => { const t = e.target; if (t.dataset.k === 'muscle') { S.muscle = t.value; saveSes(); } else if (t.id === 'srest') { try { localStorage.setItem('rt-rest', t.value); } catch (x) { } } else if (t.dataset.k === 'name') { const x = S.ex[+t.dataset.i], l = lastOf(x.name); if (l && l.kg && x.sets.every(s => !s.kg)) x.sets.forEach(s => s.kg = l.kg); saveSes(); drawSession(); } };
+    ses.onclick = async e => {
+      const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, i = +b.dataset.i, j = +b.dataset.j;
+      if (a === 'ok') { const s = S.ex[i].sets[j]; s.done = !s.done; b.closest('.setrow').classList.toggle('done', s.done); if (s.done && restSec()) soc.rEnd = Date.now() + restSec() * 1000; tickRest(); const st = sesStats(); $('#ssum').textContent = `${st.done}/${st.sets} sets done`; saveSes(); return; }
+      if (a === 'addset') { const x = S.ex[i].sets, l = x[x.length - 1]; x.push({ kg: l.kg, reps: l.reps, done: false }); }
+      else if (a === 'delset') S.ex[i].sets.pop();
+      else if (a === 'delex') { if (S.ex.length > 1) S.ex.splice(i, 1); else S.ex[0] = newEx({}); }
+      else if (a === 'addex') S.ex.push(newEx({}));
+      else if (a === 'finish') S.fin = true; else if (a === 'back') S.fin = false;
+      else if (a === 'rplus') { soc.rEnd = Math.max(soc.rEnd || 0, Date.now()) + 15000; tickRest(); return; } else if (a === 'rskip') { soc.rEnd = 0; tickRest(); return; }
+      else if (a === 'discard') { if (!confirm('Discard this workout? Nothing will be saved.')) return; clearInterval(soc._tm); soc.ses = null; saveSes(); return render(); }
+      else if (a === 'save') return saveSession();
+      saveSes(); drawSession();
+    };
+    return;
+  }
+  const bindRm = () => document.querySelectorAll('.rm').forEach(b => b.onclick = () => b.closest('.rx').remove());
+  bindRm();
+  document.querySelectorAll('[data-rt]').forEach(b => b.onclick = async () => {
+    const k = b.dataset.rt, r = (data.rt || []).find(x => x.id === b.dataset.id);
+    if (k === 'start') startSession(r); else if (k === 'empty') startSession(null);
+    else if (k === 'edit') { soc.tt = 'routines'; soc.re = r.user_id === user.id ? { id: r.id, name: r.name, goal: r.goal, muscles: r.muscles, exercises: r.exercises } : { name: r.name, goal: r.goal, muscles: r.muscles, exercises: r.exercises }; }
+    else if (k === 'next') soc.sg = (soc.sg || 0) + 1;
+    else if (k === 'new') { soc.tt = 'routines'; soc.re = { name: '', goal: 'general', muscles: [], exercises: [] }; }
+    else if (k === 'del') { if (!confirm('Delete this routine?')) return; const d = await sb.from('routines').delete().eq('id', r.id); if (d.error) return toast(d.error.message, 1); await load(); }
+    render(); if ($('#redit') && k !== 'del') $('#redit').scrollIntoView({ block: 'start' });
+  });
+  if ($('#redit')) {
+    document.querySelectorAll('#rmu input').forEach(i => i.onchange = () => i.parentElement.classList.toggle('on', i.checked));
+    $('#raddex').onclick = () => { $('#rexs').insertAdjacentHTML('beforeend', rxRow()); bindRm(); };
+    $('#rcancel').onclick = () => { soc.re = null; render(); };
+    $('#rsave').onclick = async () => {
+      const name = $('#rn').value.trim(), ex = readRx(), ms = [...document.querySelectorAll('#rmu input:checked')].map(i => i.value);
+      if (name.length < 2) return toast('Routine name must be 2-60 characters.', 1); if (!ex.length) return toast('Add at least one exercise.', 1);
+      const row = { name, goal: $('#rg').value, muscles: ms, exercises: ex }, id = soc.re.id;
+      const r = id ? await sb.from('routines').update(row).eq('id', id) : await sb.from('routines').insert({ ...row, user_id: user.id });
+      if (r.error) return toast(r.error.message, 1); soc.re = null; toast('Routine saved.'); await load(); render();
+    };
+  }
+}
+
+function chart(pts) {
+  if (pts.length < 2) return '<p class="mute">Add at least two entries to see your graph.</p>';
+  const W = 320, H = 140, p = 24, v = pts.map(x => +x.kg), lo = Math.min(...v) - 1, hi = Math.max(...v) + 1;
+  const xy = (x, i) => [p + i * (W - 2 * p) / (pts.length - 1), H - p - (x.kg - lo) / (hi - lo) * (H - 2 * p)];
+  const c = pts.map(xy);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weight over time"><polyline fill="none" stroke="#7dff4f" stroke-width="2.5" points="${c.map(a => a.join(',')).join(' ')}"/>${c.map(a => `<circle cx="${a[0]}" cy="${a[1]}" r="3.5" fill="#7dff4f"/>`).join('')}
+  <text x="4" y="${p}" fill="#8d9690" font-size="10">${hi.toFixed(1)}</text><text x="4" y="${H - p}" fill="#8d9690" font-size="10">${lo.toFixed(1)}</text>
+  <text x="${p}" y="${H - 6}" fill="#8d9690" font-size="10">${fmt(pts[0].logged_on)}</text><text x="${W - p - 30}" y="${H - 6}" fill="#8d9690" font-size="10">${fmt(pts[pts.length - 1].logged_on)}</text></svg>`;
+}
+function weightView() {
+  const w = data.wl, ch = w.length > 1 ? (w[w.length - 1].kg - w[0].kg).toFixed(1) : null;
+  return `<div class="card"><h2>Weight</h2>${chart(w)}${ch !== null ? `<p class="mute">Change since first entry: ${ch > 0 ? '+' : ''}${ch} kg</p>` : ''}</div>
+  <div class="card"><div class="row"><div><label for="kg">Today's weight (kg)</label><input id="kg" type="number" step="0.1" min="1"></div>
+  <div><label for="kd">Date</label><input id="kd" type="date" value="${today()}"></div><button class="pri" id="addkg">Add entry</button></div>
+  <div class="row" style="margin-top:.6rem"><div><label for="tw">Target weight (kg)</label><input id="tw" type="number" step="0.1" value="${prof.weight_target ?? ''}"></div><button id="savetw">Save target</button></div></div>
+  <div class="card"><h3>Entries</h3>${[...w].reverse().slice(0, 30).map(x => `<div class="item"><span>${fmt(x.logged_on)}: <b>${x.kg} kg</b></span>${btn('delk', x.id, 'Delete', '', 'danger')}</div>`).join('') || '<p class="mute">No entries yet.</p>'}</div>`;
+}
+function bindWeight() {
+  $('#addkg').onclick = async () => { const kg = +$('#kg').value; if (!kg) return toast('Enter your weight.', 1); const { error } = await sb.from('weight_logs').insert({ user_id: user.id, kg, logged_on: $('#kd').value || today() }); if (error) return toast(error.message, 1); const lw = data.wl[data.wl.length - 1]; if (!lw || ($('#kd').value || today()) >= lw.logged_on) await saveProfile({ current_weight: kg }); await load(); render(); };
+  $('#savetw').onclick = async () => { const { error } = await saveProfile({ weight_target: +$('#tw').value || null }); toast(error ? error.message : 'Target saved.', !!error); await load(); render(); };
+}
+
+function planView() {
+  const rows = [...data.sc].reverse().slice(0, 40);
+  return `<div class="card"><h2>Plan a workout</h2><div class="row"><div><label for="pt">Workout</label><input id="pt" placeholder="Leg day"></div>
+  <div><label for="pd">Date</label><input id="pd" type="date" value="${today()}"></div><button class="pri" id="addp">Add to plan</button></div></div>
+  <div class="card"><h3>Reminders and weekly target</h3><div class="row"><div><label for="wk">Workouts per week</label><input id="wk" type="number" min="1" max="7" value="${prof.weekly_target || 3}"></div>
+  <div><label for="rt">Daily reminder time</label><input id="rt" type="time" value="${prof.reminder_time || ''}"></div></div>
+  <div class="row" style="margin-top:.8rem"><button class="pri" id="saves">Save settings</button><button id="notif">Allow notifications</button></div>
+  <p class="mute">Reminders show while RepTogether is open in your browser. Change the time on days your shift changes.</p></div>
+  <div class="card"><h3>Planned workouts</h3>${rows.map(x => `<div class="item"><div><b>${esc(x.title)}</b> <span class="mute">${fmt(x.planned_for)}, ${x.status}${x.skip_reason ? ' (' + esc(x.skip_reason) + ')' : ''}</span></div>${btn('dels', x.id, 'Delete', '', 'danger')}</div>`).join('') || '<p class="mute">Nothing planned yet.</p>'}</div>`;
+}
+function bindPlan() {
+  $('#addp').onclick = async () => { const title = $('#pt').value.trim(); if (!title) return toast('Name the workout.', 1); const { error } = await sb.from('scheduled_workouts').insert({ user_id: user.id, title, planned_for: $('#pd').value }); if (error) return toast(error.message, 1); await load(); render(); };
+  $('#saves').onclick = async () => { const { error } = await saveProfile({ weekly_target: Math.min(7, Math.max(1, +$('#wk').value || 3)), reminder_time: $('#rt').value || null }); toast(error ? error.message : 'Settings saved.', !!error); await load(); render(); };
+  $('#notif').onclick = async () => { if (!('Notification' in window)) return toast('This browser does not support notifications.', 1); const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notifications allowed.' : 'Notifications are blocked in browser settings.', p !== 'granted'); };
+}
+
+/* ---------- social: profile, friends, feed, photos, groups ---------- */
+const soc = { pubs: {}, friends: [], reqIn: [], reqOut: [], results: null, feed: [], likes: [], comments: [], photos: [], urls: {}, sel: [], groups: [], members: [], board: {}, view: null, vph: [] };
+const sbtn = (s, id, label, v, cls = '') => `<button class="sm ${cls}" data-s="${s}" data-id="${esc(id)}" ${v ? `data-v="${esc(v)}"` : ''}>${label}</button>`;
+const NAME = id => { const p = soc.pubs[id]; return p ? (p.display_name || p.username) : 'Someone'; };
+const avatar = (p, s = 40) => p && p.avatar_path ? `<img src="${sb.storage.from('avatars').getPublicUrl(p.avatar_path).data.publicUrl}" alt="" width="${s}" height="${s}" style="border-radius:50%;object-fit:cover;flex:0 0 auto">` : `<span class="av" style="width:${s}px;height:${s}px">${esc(((p && (p.display_name || p.username)) || '?')[0]).toUpperCase()}</span>`;
+const person = (id, extra = '') => { const p = soc.pubs[id] || {}; return `<div class="item"><div class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${avatar(p)}<div><a href="#" data-s="viewp" data-id="${id}" style="color:var(--text);font-weight:600">${esc(NAME(id))}</a> <span class="mute">@${esc(p.username || '')}</span></div></div><div class="row" style="flex:0 0 auto;justify-content:flex-end">${extra}</div></div>`; };
+const other = r => r.requester === user.id ? r.addressee : r.requester;
+const bad = r => { if (r && r.error) { toast(r.error.code === '23505' ? 'That already exists.' : r.error.message, 1); return true; } };
+const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : fmt(t); };
+const KIND = { post: 'Post', workout: 'Workout', milestone: 'Milestone', weekly_target: 'Weekly target', challenge: 'Challenge' };
+const GOALS = ['Build muscle', 'Lose fat', 'Get stronger', 'Stay consistent', 'General fitness'];
+
+async function pubs(ids) { ids = [...new Set(ids)].filter(i => i && !soc.pubs[i]); if (!ids.length) return; const { data: d } = await sb.from('public_profiles').select('*').in('id', ids); (d || []).forEach(p => soc.pubs[p.id] = p); }
+async function sign(paths) { const need = paths.filter(p => !soc.urls[p]); if (!need.length) return; const { data: d } = await sb.storage.from('photos').createSignedUrls(need, 3600); (d || []).forEach(x => { if (x.signedUrl) soc.urls[x.path] = x.signedUrl; }); }
+async function loadFriends() {
+  const r = await sb.from('friendships').select('*'); if (bad(r)) return;
+  const rows = r.data || []; await pubs([user.id, ...rows.flatMap(x => [x.requester, x.addressee])]);
+  soc.friends = rows.filter(x => x.status === 'accepted');
+  soc.reqIn = rows.filter(x => x.status === 'pending' && x.addressee === user.id);
+  soc.reqOut = rows.filter(x => x.status === 'pending' && x.requester === user.id);
+}
+async function signPM(paths) {
+  const need = paths.filter(p => !soc.urls['pm:' + p]); if (!need.length) return;
+  const r = await sb.storage.from('post-media').createSignedUrls(need, 3600); (r.data || []).forEach(x => { if (x.signedUrl) soc.urls['pm:' + x.path] = x.signedUrl; });
+}
+async function loadFeed() {
+  const r = await sb.from('activities').select('*').order('created_at', { ascending: false }).limit(50); if (bad(r)) return;
+  soc.feed = r.data || []; await signPM(soc.feed.map(x => x.image_path).filter(Boolean)); const ids = soc.feed.map(x => x.id);
+  const [l, c] = ids.length ? await Promise.all([sb.from('likes').select('*').in('activity_id', ids), sb.from('comments').select('*').in('activity_id', ids).order('created_at')]) : [{}, {}];
+  soc.likes = l.data || []; soc.comments = c.data || [];
+  await pubs([user.id, ...soc.feed.map(x => x.user_id), ...soc.comments.map(x => x.user_id)]);
+}
+async function loadPhotos() {
+  const r = await sb.from('progress_photos').select('*').eq('user_id', user.id).order('taken_on').order('created_at'); if (bad(r)) return;
+  soc.photos = r.data || []; soc.sel = soc.sel.filter(i => soc.photos.some(p => p.id === i)); await sign(soc.photos.map(p => p.path));
+}
+async function loadGroups() {
+  await loadFriends();
+  const [g, m] = await Promise.all([sb.from('groups').select('*').order('created_at'), sb.from('group_members').select('*')]); if (bad(g) || bad(m)) return;
+  soc.groups = g.data || []; soc.members = m.data || [];
+  const joined = soc.groups.filter(x => soc.members.some(y => y.group_id === x.id && y.user_id === user.id && y.status === 'joined'));
+  const boards = await Promise.all(joined.map(x => sb.rpc('group_leaderboard', { gid: x.id })));
+  soc.board = {}; joined.forEach((x, i) => soc.board[x.id] = boards[i].data || []);
+  await pubs([...soc.members.map(x => x.user_id), ...soc.groups.map(x => x.owner)]);
+}
+
+function profileView() {
+  const p = prof || {};
+  return `<div class="card"><div class="row" style="flex-wrap:nowrap">${avatar(p, 72)}<div style="flex:1"><h2 style="margin:0">${esc(p.display_name || p.username || 'Your profile')}</h2><div class="mute">@${esc(p.username || '')} | Member since ${fmt(p.created_at || user.created_at)}</div></div></div>
+  <label for="pav">Profile picture (JPG, PNG or WebP, max 2 MB)</label><input id="pav" type="file" accept="image/jpeg,image/png,image/webp"></div>
+  <div class="card"><h3>Edit profile</h3>
+  <label for="pu">Username (3-20 letters, numbers, underscores)</label><input id="pu" maxlength="20" value="${esc(p.username)}">
+  <label for="pn">Display name</label><input id="pn" maxlength="40" value="${esc(p.display_name)}">
+  <label for="pb">Bio</label><textarea id="pb" rows="3" maxlength="200">${esc(p.bio)}</textarea>
+  <div class="row"><div><label for="ph">Height (cm)</label><input id="ph" type="number" min="50" max="260" value="${p.height_cm ?? ''}"></div><div><label for="pc">Current weight (kg)</label><input id="pc" type="number" step="0.1" min="1" value="${p.current_weight ?? ''}"></div><div><label for="pt2">Target weight (kg)</label><input id="pt2" type="number" step="0.1" min="1" value="${p.weight_target ?? ''}"></div></div>
+  <label for="pg">Fitness goal</label><select id="pg"><option value="">Not set</option>${GOALS.map(g => `<option ${p.fitness_goal === g ? 'selected' : ''}>${g}</option>`).join('')}</select>
+  <label for="pfv">Who can see my activity feed</label><select id="pfv"><option value="friends" ${p.feed_visibility !== 'private' ? 'selected' : ''}>My friends</option><option value="private" ${p.feed_visibility === 'private' ? 'selected' : ''}>Only me</option></select>
+  <div style="margin-top:1rem"><button class="pri" id="savep">Save profile</button> <button id="outb" class="danger">Log out</button></div>
+  <p class="mute">Your height and weight are never shown to other users.</p></div>`;
+}
+async function saveProfile(fields) {
+  let r = await sb.from('profiles').update(fields).eq('id', user.id).select().maybeSingle();
+  if (!r.error && !r.data) {
+    const e = await sb.rpc('ensure_profile'); if (e.error) return { error: e.error };
+    r = await sb.from('profiles').update(fields).eq('id', user.id).select().maybeSingle();
+  }
+  if (!r.error && !r.data) r = { error: { message: 'Profile row missing. Run supabase_schema.sql in Supabase.' } };
+  return r;
+}
+const profErr = e => e.code === '23505' ? 'That username is already taken.' : e.code === '23514' ? 'Username must be 3-20 lowercase letters, numbers or underscores.' : e.message;
+
+function bindProfile() {
+  $('#outb').onclick = () => sb.auth.signOut();
+  $('#savep').onclick = async ev => {
+    const b = ev.currentTarget; if (b.disabled) return;
+    const u = $('#pu').value.trim().toLowerCase(), n = (v, lo, hi) => v === '' ? null : (+v >= lo && +v <= hi ? +v : NaN);
+    if (!/^[a-z0-9_]{3,20}$/.test(u)) return toast('Username: 3-20 letters, numbers or underscores.', 1);
+    const h = n($('#ph').value, 50, 260), cw = n($('#pc').value, 1, 500), tw = n($('#pt2').value, 1, 500);
+    if ([h, cw, tw].some(Number.isNaN)) return toast('Check your height and weight values.', 1);
+    b.disabled = true; b.textContent = 'Saving...';
+    try {
+      if (u !== (prof.username || '')) {
+        const ok = await sb.rpc('username_available', { u });
+        if (ok.error) return toast(ok.error.message, 1);
+        if (!ok.data) return toast('That username is taken. Try another.', 1);
+      }
+      const r = await saveProfile({ username: u, display_name: $('#pn').value.trim().slice(0, 40) || null, bio: $('#pb').value.trim().slice(0, 200) || null, height_cm: h, current_weight: cw, weight_target: tw, fitness_goal: $('#pg').value || null, feed_visibility: $('#pfv').value });
+      if (r.error) return toast(profErr(r.error), 1);
+      toast('Profile saved.'); await load(); soc.pubs = {}; render();
+    } catch (e) { console.error(e); toast('Save failed: ' + e.message, 1); }
+    finally { b.disabled = false; b.textContent = 'Save profile'; }
+  };
+  $('#pav').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type) || f.size > 2097152) return toast('Use a JPG, PNG or WebP under 2 MB.', 1);
+    const path = `${user.id}/avatar-${Date.now()}.${f.type.split('/')[1]}`;
+    if (bad(await sb.storage.from('avatars').upload(path, f, { contentType: f.type }))) return;
+    const r = await saveProfile({ avatar_path: path }); if (r.error) return toast(profErr(r.error), 1);
+    toast('Picture updated.'); await load(); soc.pubs = {}; render();
+  };
+}
+
+function friendsView() {
+  const rel = id => soc.friends.some(r => other(r) === id) ? 'f' : soc.reqOut.some(r => r.addressee === id) ? 'o' : soc.reqIn.some(r => r.requester === id) ? 'i' : '';
+  let top = '';
+  if (soc.view) {
+    const p = soc.pubs[soc.view] || {}, rl = rel(soc.view);
+    top = `<div class="card"><div class="row" style="flex-wrap:nowrap">${avatar(p, 64)}<div style="flex:1"><h2 style="margin:0">${esc(NAME(soc.view))}</h2><div class="mute">@${esc(p.username)}${p.created_at ? ' | Joined ' + fmt(p.created_at) : ''}</div></div>${sbtn('closep', '', 'Close')}</div>
+    ${p.fitness_goal ? `<p><span class="pill">Goal</span>${esc(p.fitness_goal)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}
+    <div class="row" style="flex:0">${rl === '' ? sbtn('req', soc.view, 'Send friend request', '', 'pri') : `<span class="mute">${({ o: 'Request sent', i: 'Sent you a request, see below', f: 'Friends' })[rl]}</span>`}</div>
+    ${rl === 'f' ? `<h3 style="margin-top:1rem">Shared progress photos</h3>${soc.vph.length ? `<div class="thumbs">${soc.vph.map(x => `<div><img src="${soc.urls[x.path] || ''}" alt="Progress photo"><div class="mute">${fmt(x.taken_on)}</div></div>`).join('')}</div>` : '<p class="mute">No shared photos.</p>'}` : ''}</div>`;
+  }
+  return top + `<div class="card"><h2>Find people</h2><div class="row" style="flex-wrap:nowrap"><input id="q" placeholder="Search by username" aria-label="Search by username" maxlength="20"><button class="pri" data-s="search" data-id="">Search</button></div>
+  ${soc.results ? (soc.results.length ? soc.results.map(p => person(p.id, rel(p.id) === '' ? sbtn('req', p.id, 'Add friend', '', 'pri') : `<span class="mute">${({ f: 'Friends', o: 'Requested', i: 'Requested you' })[rel(p.id)]}</span>`)).join('') : '<p class="mute">No users found.</p>') : ''}</div>
+  ${soc.reqIn.length ? `<div class="card"><h3>Friend requests</h3>${soc.reqIn.map(r => person(r.requester, sbtn('acc', r.id, 'Accept', '', 'pri') + sbtn('rej', r.id, 'Reject'))).join('')}</div>` : ''}
+  ${soc.reqOut.length ? `<div class="card"><h3>Sent requests</h3>${soc.reqOut.map(r => person(r.addressee, sbtn('rej', r.id, 'Cancel'))).join('')}</div>` : ''}
+  <div class="card"><h3>Friends (${soc.friends.length})</h3>${soc.friends.map(r => person(other(r), sbtn('rm', r.id, 'Remove', '', 'danger'))).join('') || '<p class="mute">No friends yet. Search for a username above.</p>'}</div>`;
+}
+
+function feedView() {
+  const f = soc.ff || 'all', fr = new Set(soc.friends.map(other)), first = esc((prof.display_name || prof.username || '').split(' ')[0]);
+  const list = soc.feed.filter(a => f === 'all' || (f === 'me' ? a.user_id === user.id : fr.has(a.user_id)));
+  const seg = [['all', 'All'], ['friends', 'Friends'], ['me', 'You']].map(([k, l]) => `<button data-s="ff" data-id="${k}" class="${f === k ? 'on' : ''}">${l}</button>`).join('');
+  const stories = soc.friends.length ? `<div class="stories">${soc.friends.map(other).map(id => `<button class="st" data-s="viewp" data-id="${id}"><span class="ring">${avatar(soc.pubs[id], 52)}</span><br>${esc(NAME(id).split(' ')[0].slice(0, 9))}</button>`).join('')}</div>` : '';
+  const comp = `<div class="card"><div class="comp">${avatar(prof, 40)}<button class="fake" id="cfake">What's on your mind, ${first}?</button></div>
+  <div id="cbox" hidden><textarea id="cmsg" rows="3" maxlength="1000" placeholder="Share a win, a question or a photo" aria-label="Post text"></textarea><img id="cprev" class="pm" alt="Selected photo" hidden style="border-radius:10px;margin-top:.6rem">
+  <div class="row" style="margin-top:.6rem"><label class="btn" for="cimg" style="margin:0;cursor:pointer">${ic('img')}</label><input id="cimg" type="file" accept="image/jpeg,image/png,image/webp" hidden><span class="mute" id="ccount" style="flex:1">0/1000</span><button class="pri" id="cpost">Post</button></div></div></div>`;
+  return `<h2>Feed</h2>${stories}${comp}<div class="seg">${seg}</div>` + (list.map(a => {
+    const lk = soc.likes.filter(l => l.activity_id === a.id), liked = lk.some(l => l.user_id === user.id), cs = soc.comments.filter(c => c.activity_id === a.id), open = soc.oc === a.id, own = a.user_id === user.id, isPost = a.kind === 'post';
+    const body = soc.ed === a.id ? `<div style="padding:0 1rem .8rem"><textarea id="ed-${a.id}" rows="3" maxlength="1000">${esc(a.message)}</textarea><div class="row" style="margin-top:.5rem">${sbtn('savepost', a.id, 'Save', '', 'pri')}${sbtn('canceledit', a.id, 'Cancel')}</div></div>` : `<div class="msg">${isPost ? esc(a.message) : `<div class="wkc">${ic(a.kind === 'workout' ? 'train' : 'star')}<span>${esc(a.message)}</span></div>`}</div>`;
+    const img = a.image_path && soc.urls['pm:' + a.image_path] ? `<img class="pm" src="${soc.urls['pm:' + a.image_path]}" alt="Photo posted by ${esc(NAME(a.user_id))}" loading="lazy">` : '';
+    const shown = open ? cs : cs.slice(-2);
+    return `<article class="card post"><div class="hd">${avatar(soc.pubs[a.user_id], 40)}<div style="flex:1;min-width:0"><a href="#" data-s="viewp" data-id="${a.user_id}">${esc(own ? 'You' : NAME(a.user_id))}</a><div class="mute">${KIND[a.kind] || ''} · ${ago(a.created_at)}</div></div>
+      ${own ? (isPost ? sbtn('editpost', a.id, 'Edit', '', 'sm') : '') + sbtn('delpost', a.id, 'Delete', '', 'danger') : ''}</div>${body}${img}
+      <div class="acts"><button class="ab ${liked ? 'on' : ''}" data-s="like" data-id="${a.id}" aria-label="${liked ? 'Unlike' : 'Like'}">${ic('heart')}</button><button class="ab" data-s="tgc" data-id="${a.id}" aria-label="Show comments">${ic('msg')}</button></div>
+      ${lk.length ? `<div class="likes">${lk.length} like${lk.length > 1 ? 's' : ''}</div>` : ''}
+      <div class="cms">${cs.length > 2 && !open ? `<button class="lnk" data-s="tgc" data-id="${a.id}">View all ${cs.length} comments</button>` : ''}${shown.map(c => `<div class="cm"><b>${esc(c.user_id === user.id ? 'You' : NAME(c.user_id))}</b> ${esc(c.body)} ${c.user_id === user.id ? `<button class="lnk" data-s="delc" data-id="${c.id}">Delete</button>` : ''}</div>`).join('')}</div>
+      <div class="cin"><input id="c-${a.id}" maxlength="300" placeholder="Add a comment..." aria-label="Add a comment"><button class="lnk" data-s="comment" data-id="${a.id}">Post</button></div></article>`;
+  }).join('') || `<div class="card">${!soc.friends.length && f !== 'me' ? '<p class="mute">Add friends to see their workouts and posts here.</p><button class="pri" data-tab="friends">Find people</button>' : '<p class="mute">Nothing here yet. Share an update or log a workout.</p>'}</div>`);
+}
+function bindFeed() {
+  const box = $('#cbox'); if (!box) return;
+  $('#cfake').onclick = () => { box.hidden = false; $('#cfake').hidden = true; $('#cmsg').focus(); };
+  $('#cmsg').oninput = e => $('#ccount').textContent = e.target.value.length + '/1000';
+  $('#cimg').onchange = e => { const f = e.target.files[0], p = $('#cprev'); if (!f) { p.hidden = true; return; } if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type) || f.size > 5242880) { e.target.value = ''; return toast('Use a JPG, PNG or WebP photo under 5 MB.', 1); } p.src = URL.createObjectURL(f); p.hidden = false; };
+  $('#cpost').onclick = async () => {
+    const msg = $('#cmsg').value.trim(), f = $('#cimg').files[0]; if (!msg) return toast('Write something to post.', 1);
+    $('#cpost').disabled = true; let path = null;
+    if (f) { path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${f.type.split('/')[1]}`; if (bad(await sb.storage.from('post-media').upload(path, f, { contentType: f.type }))) { $('#cpost').disabled = false; return; } }
+    const r = await sb.from('activities').insert({ user_id: user.id, kind: 'post', message: msg, image_path: path });
+    if (bad(r)) { if (path) await sb.storage.from('post-media').remove([path]); $('#cpost').disabled = false; return; }
+    toast('Posted.'); await loadFeed(); render();
+  };
+  document.querySelectorAll('.cin input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') i.nextElementSibling.click(); });
+}
+
+const VL = { private: 'Only me', friends: 'Friends', public: 'Public' };
+async function loadPublic() {
+  const r = await sb.from('progress_photos').select('*').eq('visibility', 'public').neq('user_id', user.id).order('created_at', { ascending: false }).limit(24); if (bad(r)) return;
+  soc.pubp = r.data || []; await pubs(soc.pubp.map(p => p.user_id)); await sign(soc.pubp.map(p => p.path));
+}
+function galleryView() {
+  const sel = soc.sel.map(id => soc.photos.find(p => p.id === id)).filter(Boolean).sort((a, b) => a.taken_on.localeCompare(b.taken_on));
+  return `<div class="card"><h2>Upload a progress photo</h2><div class="row"><div><label for="pf">Photo (JPG, PNG or WebP, max 5 MB)</label><input id="pf" type="file" accept="image/jpeg,image/png,image/webp"></div>
+  <div><label for="pdt">Date taken</label><input id="pdt" type="date" value="${today()}" max="${today()}"></div>
+  <div><label for="pv">Who can see it</label><select id="pv"><option value="private">Only me</option><option value="friends">My friends</option><option value="public">Public (all members)</option></select></div></div>
+  <label for="pc">Caption (optional)</label><input id="pc" maxlength="200" placeholder="12 weeks in"><div class="row" style="margin-top:.8rem"><button class="pri" id="upl">Upload</button></div></div>
+  ${sel.length === 2 ? `<div class="card"><h3>Before and after</h3><div class="mute">${fmt(sel[0].taken_on)} to ${fmt(sel[1].taken_on)}</div><div class="cmp"><img src="${soc.urls[sel[1].path]}" alt="After"><img id="cmpTop" src="${soc.urls[sel[0].path]}" alt="Before" style="clip-path:inset(0 50% 0 0)"></div><input id="cmpR" type="range" min="0" max="100" value="50" aria-label="Before and after slider">
+    <div class="row" style="margin-top:.7rem">${sbtn('shareT', '', 'Share this transformation publicly', '', 'pri')}</div></div>` : ''}
+  <div class="card"><h3>Your timeline</h3><p class="mute">Tap two photos to compare them. Photos are private until you change them.</p>${soc.photos.length ? `<div class="thumbs">${soc.photos.map(p => `<div><div class="${soc.sel.includes(p.id) ? 'sel' : ''}" data-s="pick" data-id="${p.id}" style="cursor:pointer"><img src="${soc.urls[p.path] || ''}" alt="Progress photo from ${fmt(p.taken_on)}"></div>
+    <div class="mute">${fmt(p.taken_on)} · ${VL[p.visibility]}</div><div class="row" style="gap:.3rem;flex-wrap:nowrap">${sbtn('vis', p.id, 'Visibility', p.visibility)}${sbtn('delp', p.id, 'Delete', '', 'danger')}</div></div>`).join('')}</div>` : '<p class="mute">No photos yet. Upload your first one above.</p>'}</div>
+  <div class="card"><h3>Community transformations</h3>${(soc.pubp || []).length ? `<div class="thumbs">${soc.pubp.map(p => `<div><img src="${soc.urls[p.path] || ''}" alt="Public progress photo"><div class="mute"><a href="#" data-s="viewp" data-id="${p.user_id}">${esc(NAME(p.user_id))}</a> · ${fmt(p.taken_on)}</div>${p.caption ? `<div>${esc(p.caption)}</div>` : ''}${data.admin ? sbtn('modp', p.id, 'Hide (admin)', '', 'danger') : ''}</div>`).join('')}</div>` : '<p class="mute">No public photos yet. Share yours to inspire others.</p>'}</div>`;
+}
+function bindGallery() {
+  const r = $('#cmpR'); if (r) r.oninput = () => $('#cmpTop').style.clipPath = `inset(0 ${100 - r.value}% 0 0)`;
+  $('#upl').onclick = async () => {
+    const f = $('#pf').files[0]; if (!f) return toast('Choose a photo first.', 1);
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) return toast('Use a JPG, PNG or WebP image.', 1);
+    if (f.size > 5242880) return toast('Photo must be under 5 MB.', 1);
+    if ($('#pv').value === 'public' && !confirm('This photo will be visible to every member. Continue?')) return;
+    const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${f.type.split('/')[1]}`;
+    if (bad(await sb.storage.from('photos').upload(path, f, { contentType: f.type }))) return;
+    const ins = await sb.from('progress_photos').insert({ user_id: user.id, path, taken_on: $('#pdt').value || today(), visibility: $('#pv').value, caption: $('#pc').value.trim() || null });
+    if (bad(ins)) { await sb.storage.from('photos').remove([path]); return; }
+    toast('Photo uploaded.'); await loadPhotos(); await loadPublic(); render();
+  };
+}
+
+function groupsView() {
+  const mine = id => soc.members.find(m => m.group_id === id && m.user_id === user.id);
+  const inv = soc.groups.filter(g => (mine(g.id) || {}).status === 'invited'), jn = soc.groups.filter(g => (mine(g.id) || {}).status === 'joined');
+  const fr = soc.friends.map(other);
+  return `<div class="card"><h2>Create a group</h2><label for="gn">Group name</label><input id="gn" maxlength="40" placeholder="Morning lifters">
+  <label for="gt">Weekly workout target</label><input id="gt" type="number" min="1" max="7" value="3">
+  <label>Invite friends</label>${fr.length ? fr.map(id => `<label style="display:flex;gap:.5rem;align-items:center;margin:.2rem 0;color:var(--text)"><input type="checkbox" class="gi" value="${id}" style="width:auto">${esc(NAME(id))}</label>`).join('') : '<p class="mute">Add friends first to invite them.</p>'}
+  <div style="margin-top:.8rem"><button class="pri" id="mkg">Create group</button></div></div>
+  ${inv.length ? `<div class="card"><h3>Invitations</h3>${inv.map(g => `<div class="item"><span><b>${esc(g.name)}</b> <span class="mute">${g.weekly_target} per week, from ${esc(NAME(g.owner))}</span></span><div class="row" style="flex:0 0 auto">${sbtn('join', g.id, 'Join', '', 'pri')}${sbtn('leave', g.id, 'Decline')}</div></div>`).join('')}</div>` : ''}
+  ${jn.map(g => {
+    const rows = soc.board[g.id] || [], own = g.owner === user.id, ids = soc.members.filter(m => m.group_id === g.id).map(m => m.user_id), can = fr.filter(i => !ids.includes(i));
+    return `<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><h3 style="margin:0">${esc(g.name)}</h3><div class="mute">Target: ${g.weekly_target} workouts this week</div></div>${own ? sbtn('delg', g.id, 'Delete group', '', 'danger') : sbtn('leave', g.id, 'Leave', '', 'danger')}</div>
+    ${rows.map((r, i) => { const p = { display_name: r.display_name, username: r.username, avatar_path: r.avatar_path }, n = +r.week_count; return `<div class="item"><div class="row" style="flex-wrap:nowrap;flex:1">${i + 1}.&nbsp;${avatar(p, 32)}<div style="flex:1"><b>${esc(p.display_name || p.username)}</b><div class="bar" style="margin:.2rem 0"><i style="width:${Math.min(100, n / g.weekly_target * 100)}%"></i></div><div class="mute">${r.last_title ? 'Last workout: ' + esc(r.last_title) : 'No workouts yet'}</div></div></div><b>${n}/${g.weekly_target}</b></div>`; }).join('')}
+    ${own && can.length ? `<div class="row" style="margin-top:.6rem;flex-wrap:nowrap"><select id="ig-${g.id}" aria-label="Invite a friend">${can.map(i => `<option value="${i}">${esc(NAME(i))}</option>`).join('')}</select>${sbtn('invg', g.id, 'Invite')}</div>` : ''}</div>`;
+  }).join('')}
+  ${!inv.length && !jn.length ? '<div class="card"><p class="mute">You are not in any groups yet.</p></div>' : ''}`;
+}
+function bindGroups() {
+  $('#mkg').onclick = async () => {
+    const name = $('#gn').value.trim(), t = +$('#gt').value;
+    if (name.length < 3 || name.length > 40) return toast('Group name must be 3 to 40 characters.', 1);
+    if (!(t >= 1 && t <= 7)) return toast('Weekly target must be 1 to 7.', 1);
+    const g = await sb.from('groups').insert({ owner: user.id, name, weekly_target: t }).select().single(); if (bad(g)) return;
+    const rows = [{ group_id: g.data.id, user_id: user.id, status: 'joined' }, ...[...document.querySelectorAll('.gi:checked')].map(c => ({ group_id: g.data.id, user_id: c.value, status: 'invited' }))];
+    if (bad(await sb.from('group_members').insert(rows))) return;
+    toast('Group created.'); await loadGroups(); render();
+  };
+}
+
+async function sact(a, id, v) {
+  if (a === 'search') {
+    const q = $('#q').value.trim().toLowerCase().replace(/^@/, '');
+    if (!/^[a-z0-9_]{2,20}$/.test(q)) return toast('Use 2-20 letters, numbers or underscores.', 1);
+    const r = await sb.from('public_profiles').select('*').ilike('username', q.replace(/_/g, '\\_') + '%').neq('id', user.id).limit(10);
+    if (bad(r)) return; soc.results = r.data || []; soc.results.forEach(p => soc.pubs[p.id] = p);
+  }
+  else if (a === 'viewp') { soc.view = id; tab = 'friends'; await pubs([id]); soc.vph = []; if (soc.friends.some(f => other(f) === id)) { const x = await sb.from('progress_photos').select('*').eq('user_id', id).eq('visibility', 'friends').order('taken_on'); soc.vph = x.data || []; await sign(soc.vph.map(p => p.path)); } }
+  else if (a === 'vs') soc.vs = id;
+  else if (a === 'ff') soc.ff = id;
+  else if (a === 'tgc') soc.oc = soc.oc === id ? null : id;
+  else if (a === 'closep') soc.view = null;
+  else if (a === 'editpost') soc.ed = id;
+  else if (a === 'canceledit') soc.ed = null;
+  else if (a === 'savepost') { const t = $('#ed-' + id).value.trim(); if (!t || t.length > 1000) return toast('A post needs 1-1000 characters.', 1); if (bad(await sb.from('activities').update({ message: t }).eq('id', id))) return; soc.ed = null; await loadFeed(); }
+  else if (a === 'delpost') { if (!confirm('Delete this post?')) return; const p = soc.feed.find(x => x.id === id); if (bad(await sb.from('activities').delete().eq('id', id))) return; if (p && p.image_path) await sb.storage.from('post-media').remove([p.image_path]); await loadFeed(); }
+  else if (a === 'tt') soc.tt = id;
+  else if (a === 'wzstart') { soc.wz = { step: 0, a: { focus: [] } }; soc.tt = 'today'; tab = 'workouts'; }
+  else if (a === 'wz') { const A = soc.wz.a; if (id === 'focus') A.focus = A.focus.includes(v) ? A.focus.filter(x => x !== v) : [...A.focus.slice(-1), v]; else A[id] = v; }
+  else if (a === 'wzn') soc.wz.step = Math.max(0, Math.min(6, soc.wz.step + (+v)));
+  else if (a === 'wzx') soc.wz = null;
+  else if (a === 'wzskip') { try { localStorage.setItem('rt-wz-' + user.id, '1'); } catch (e) { } }
+  else if (a === 'wzsave') {
+    const A = soc.wz.a, rows = genRoutines(A).map(r => ({ ...r, user_id: user.id })); if (bad(await sb.from('routines').insert(rows))) return;
+    await sb.from('profiles').update({ weekly_target: +A.days, fitness_goal: ({ build: 'Build muscle', fat: 'Lose fat', strong: 'Get stronger', active: 'Stay consistent' })[A.goal] }).eq('id', user.id);
+    soc.wz = null; try { localStorage.setItem('rt-wz-' + user.id, '1'); } catch (e) { } soc.tt = 'routines'; toast(rows.length + ' routines created.'); await load();
+  }
+  else if (a === 'req') { if (bad(await sb.from('friendships').insert({ requester: user.id, addressee: id }))) return; toast('Friend request sent.'); await loadFriends(); }
+  else if (a === 'acc') { if (bad(await sb.from('friendships').update({ status: 'accepted' }).eq('id', id))) return; await loadFriends(); }
+  else if (a === 'rej' || a === 'rm') { if (a === 'rm' && !confirm('Remove this friend?')) return; if (bad(await sb.from('friendships').delete().eq('id', id))) return; soc.view = null; await loadFriends(); }
+  else if (a === 'like') { const mine = soc.likes.some(l => l.activity_id === id && l.user_id === user.id); if (bad(await (mine ? sb.from('likes').delete().eq('activity_id', id).eq('user_id', user.id) : sb.from('likes').insert({ activity_id: id, user_id: user.id })))) return; await loadFeed(); }
+  else if (a === 'comment') { const body = $('#c-' + id).value.trim(); if (!body || body.length > 300) return toast('Comments must be 1-300 characters.', 1); if (bad(await sb.from('comments').insert({ activity_id: id, user_id: user.id, body }))) return; await loadFeed(); }
+  else if (a === 'delc') { if (bad(await sb.from('comments').delete().eq('id', id))) return; await loadFeed(); }
+  else if (a === 'pick') { const i = soc.sel.indexOf(id); if (i >= 0) soc.sel.splice(i, 1); else { soc.sel.push(id); if (soc.sel.length > 2) soc.sel.shift(); } }
+  else if (a === 'vis') { if (bad(await sb.from('progress_photos').update({ visibility: ({ private: 'friends', friends: 'public', public: 'private' })[v] || 'private' }).eq('id', id))) return; await loadPhotos(); await loadPublic(); }
+  else if (a === 'shareT') { const ids = soc.sel.slice(); if (ids.length !== 2 || !confirm('Make both photos visible to every member?')) return; if (bad(await sb.from('progress_photos').update({ visibility: 'public' }).in('id', ids))) return; toast('Transformation shared.'); await loadPhotos(); await loadPublic(); }
+  else if (a === 'modp') { if (bad(await sb.from('progress_photos').update({ visibility: 'private' }).eq('id', id))) return; await loadPublic(); }
+  else if (a === 'sgstart') { soc.pre = (data.rt || []).find(r => r.id === id); tab = 'workouts'; }
+  else if (a === 'cmon') { const [y, m] = (soc.cm || today().slice(0, 7)).split('-').map(Number), d = new Date(y, m - 1 + (+v), 1); soc.cm = d.toLocaleDateString('en-CA').slice(0, 7); await loadMonth(); }
+  else if (a === 'cday') soc.cd = id;
+  else if (a === 'apg') soc.ap = Math.max(0, Math.min(14, (soc.ap || 0) + (+v)));
+  else if (a === 'at') soc.at = id;
+  else if (a === 'delp') { if (!confirm('Delete this photo permanently?')) return; const p = soc.photos.find(x => x.id === id); if (bad(await sb.storage.from('photos').remove([p.path]))) return; if (bad(await sb.from('progress_photos').delete().eq('id', id))) return; await loadPhotos(); }
+  else if (a === 'join') { if (bad(await sb.from('group_members').update({ status: 'joined' }).eq('group_id', id).eq('user_id', user.id))) return; await loadGroups(); }
+  else if (a === 'leave') { if (bad(await sb.from('group_members').delete().eq('group_id', id).eq('user_id', user.id))) return; await loadGroups(); }
+  else if (a === 'delg') { if (!confirm('Delete this group for everyone?')) return; if (bad(await sb.from('groups').delete().eq('id', id))) return; await loadGroups(); }
+  else if (a === 'invg') { if (bad(await sb.from('group_members').insert({ group_id: id, user_id: $('#ig-' + id).value, status: 'invited' }))) return; toast('Invitation sent.'); await loadGroups(); }
+  render();
+}
+
+/* ---------- levels, habits, rank ---------- */
+const ZERO = { workouts: 0, days: 0, minutes: 0, volume: 0, habit_checks: 0, weight_logs: 0, week_count: 0, streak: 0 };
+const mine = () => data.ps || ZERO;
+function calc() {
+  const g = data.pg || { xp: 0, level: 1, rank: 'E', base: 0, next: 100, attrs: {}, achievements: [] };
+  return { ...g, pct: Math.max(0, Math.min(100, Math.round((g.xp - g.base) / (g.next - g.base) * 100))) };
+}
+function levelCheck() {
+  const l = calc().level;
+  try { const k = 'lv:' + user.id, o = +localStorage.getItem(k) || 0; localStorage.setItem(k, l); if (o && l > o) levelUp(o, l); } catch (e) { }
+}
+function levelUp(from, to) {
+  const c = calc(), d = document.createElement('div'); d.className = 'lvl-ov'; d.setAttribute('role', 'dialog');
+  d.innerHTML = `<div class="box"><div class="mute">Level ${from} to ${to}</div><div class="n">${to}</div><h2>${c.rank}-Rank</h2>
+  <p class="mute">${c.xp} total XP</p><button class="pri" autofocus>Continue</button></div>`;
+  d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d);
+}
+/* Archetypes: text-only references, original one-line descriptions, no artwork. Each tier ties to an attribute. */
+const ARCH = {
+  E: ['Sung Jinwoo', 'Solo Leveling', 'Starts as the weakest and shows up anyway.', 'DIS', '#9aa59d'],
+  D: ['Rock Lee', 'Naruto', 'Pure hard work over talent.', 'STR', '#6fd6a0'],
+  C: ['Tanjiro Kamado', 'Demon Slayer', 'Daily training, one more rep.', 'END', '#5cc8e8'],
+  B: ['Roronoa Zoro', 'One Piece', 'Heavy lifting and strict discipline.', 'STR', '#7aa2ff'],
+  A: ['Son Goku', 'Dragon Ball', 'Trains past every limit, then rests and trains again.', 'VIT', '#ffc857'],
+  S: ['Levi Ackerman', 'Attack on Titan', 'Speed and precision that come from repetition.', 'AGI', '#ff9f5a'],
+  SS: ['Satoru Gojo', 'Jujutsu Kaisen', 'Total control of a body and a routine.', 'CON', '#c58bff'],
+  SSS: ['Saitama', 'One Punch Man', 'The plain daily routine of push-ups, sit-ups, squats and a run, kept for years.', 'CON', '#ff6b8a']
+};
+const xpAt = L => 100 * (L - 1) ** 2; // same curve as level_for() in 002_progression.sql
+function tiers() {
+  const rc = (data.rc && data.rc.length ? data.rc : [{ rank: 'E', min_level: 1 }]).slice().sort((a, b) => a.min_level - b.min_level);
+  return rc.map((r, i) => ({ rank: r.rank, min: r.min_level, max: rc[i + 1] ? rc[i + 1].min_level - 1 : r.min_level + 14, open: !rc[i + 1] }));
+}
+const archOf = rk => ARCH[rk] || ['Unknown', '', '', 'DIS', '#9aa59d'];
+const CHI = lv => (data.lc || []).find(c => c.level === lv);
+function charOf(lv) {
+  const c = CHI(lv), rk = tiers().filter(t => t.min <= lv).pop(), a = archOf(rk ? rk.rank : 'E');
+  if (c) return { name: c.name, series: c.series || '', blurb: c.blurb || '', img: c.image_path ? sb.storage.from('character-images').getPublicUrl(c.image_path).data.publicUrl : '', col: a[4] };
+  return { name: a[0], series: a[1], blurb: a[2], img: '', col: a[4], dflt: true };
+}
+const ini = n => esc(String(n).split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase());
+const face = (ch, cls = '') => ch.img ? `<img class="emb ${cls}" src="${esc(ch.img)}" alt="${esc(ch.name)}" loading="lazy">` : `<span class="emb ${cls}" style="background:${ch.col}">${ini(ch.name)}</span>`;
+function sysCard() {
+  const c = calc(), A = c.attrs || {}, ch = charOf(c.level), t = tiers(), i = t.findIndex(x => x.rank === c.rank), nx = t[i + 1];
+  return `<div class="card sys"><div class="row" style="flex-wrap:nowrap;align-items:center;gap:1rem"><div style="flex:0 0 auto;text-align:center"><div class="mute">Level</div><div class="lv">${c.level}</div></div>
+  <div style="flex:1;min-width:0"><div class="row" style="flex-wrap:nowrap;justify-content:space-between"><b style="font-size:1.1rem">${esc(prof.display_name || prof.username || 'Hunter')}</b><span class="rank" style="flex:0 0 auto">${c.rank}-Rank</span></div>
+  <div class="bar"><i style="width:${c.pct}%"></i></div><div class="mute">${Math.round(c.xp - c.base)} / ${Math.round(c.next - c.base)} XP to level ${c.level + 1}${nx ? ' · ' + (nx.min - c.level) + ' levels to ' + nx.rank + '-Rank' : ''}</div></div></div>
+  <div class="attrs">${['STR', 'END', 'AGI', 'VIT', 'DIS', 'CON'].map(k => `<div><b>${k}</b><span>${A[k] || 0}</span></div>`).join('')}</div>
+  <div class="row" style="margin-top:.8rem;flex-wrap:nowrap;align-items:center">${face(ch)}<span class="mute" style="flex:1">Level ${c.level} character: <b>${esc(ch.name)}</b>${ch.series ? ' (' + esc(ch.series) + ')' : ''}</span><button class="sm" data-tab="path">Rank path</button></div></div>`;
+}
+function pathView() {
+  const c = calc(), T = tiers(), cur = T.find(x => c.level >= x.min && c.level <= x.max) || T[0], ch = charOf(c.level), A = c.attrs || {};
+  const nextCh = charOf(c.level + 1), rules = (data.xr || []).filter(r => r.source !== 'quest');
+  return `<h2>Rank path</h2>
+  <div class="card sys"><div class="row" style="flex-wrap:nowrap;gap:1rem;align-items:center">${face(ch, 'hero')}
+  <div style="flex:1;min-width:0"><div class="mute">Your level ${c.level} character</div><div style="font:700 1.6rem 'Saira Condensed'">${esc(ch.name)}</div><div class="mute">${esc(ch.series)}${ch.blurb ? ' · ' + esc(ch.blurb) : ''}</div></div></div>
+  <div class="bar" style="margin-top:1rem"><i style="width:${c.pct}%"></i></div>
+  <div class="mute">${Math.round(c.next - c.xp)} XP to level ${c.level + 1}, where you meet <b>${esc(nextCh.name)}</b> · ${cur.rank}-Rank · ${Math.round(c.xp)} XP total</div></div>
+  <div class="path">${T.map(t => {
+    const st = c.level > t.max && !t.open ? 'done' : c.level >= t.min ? 'now' : 'lock', col = archOf(t.rank)[4], rows = [];
+    for (let L = t.min; L <= t.max; L++) { const x = charOf(L); rows.push(`<div class="lr ${L < c.level ? 'r' : ''} ${L === c.level ? 'c' : ''} ${L > c.level ? 'l' : ''}">${face(x)}<div style="min-width:0"><b>Lv ${L} · ${esc(x.name)}</b><div class="mute">${esc(x.series)}${x.dflt ? ' (rank default)' : ''} · ${xpAt(L).toLocaleString()} XP</div></div></div>`); }
+    return `<div class="rk ${st}"><span class="node">${st === 'done' ? '&#10003;' : esc(t.rank)}</span><details ${st === 'now' ? 'open' : ''}><summary>
+      <span class="emb" style="background:${col}">${esc(t.rank)}</span>
+      <span style="flex:1;min-width:0"><span class="nm">${esc(t.rank)}-Rank</span><br><span class="mute">Levels ${t.min}${t.open ? '+' : '-' + t.max}${st === 'lock' ? ' · unlocks at ' + xpAt(t.min).toLocaleString() + ' XP' : ''}</span></span>
+      <span class="pill">${st === 'done' ? 'Cleared' : st === 'now' ? 'Current' : 'Locked'}</span></summary>
+      <div class="body"><div class="lrs">${rows.join('')}</div></div></details></div>`;
+  }).join('')}</div>
+  <div class="card"><h3>How levelling works</h3><p class="mute">Every action is checked on the server and logged once. Level = floor(sqrt(XP / 100)) + 1. Each level introduces a new character; ranks group levels.</p>
+  ${rules.map(r => `<div class="item"><b>${esc(r.source)}</b><span class="mute" style="text-align:right">${r.xp} XP · ${esc(r.note || '')}</span></div>`).join('')}</div>`;
+}
+function questsCard() {
+  if (!data.qs.length) return '';
+  return `<div class="card"><h3>Quests</h3>${data.qs.map(q => `<div class="item"><div style="flex:1"><b>${esc(q.title)}</b> <span class="pill">${q.period}</span>
+  <div class="bar"><i style="width:${q.progress / q.goal * 100}%"></i></div><div class="mute">${q.progress}/${q.goal} · ${q.xp} XP</div></div>
+  ${q.claimed ? '<span class="mute">Claimed</span>' : btn('claimq', q.key, 'Claim', '', 'pri').replace('<button', q.progress < q.goal ? '<button disabled' : '<button')}</div>`).join('')}</div>`;
+}
+function achCard() {
+  const A = calc().achievements || [];
+  return `<div class="card"><h3>Achievements</h3>${A.map(a => `<div class="item ach ${a.unlocked ? 'on' : ''}"><div><b>${esc(a.title)}</b><div class="mute">${esc(a.detail)}</div></div><span>${a.unlocked ? 'Unlocked' : 'Locked'}</span></div>`).join('')}</div>`;
+}
+function notifCard() {
+  return `<div class="card"><h3>Notifications</h3>${data.nt.length ? data.nt.map(n => `<div class="item" style="${n.read ? 'opacity:.55' : ''}"><div>${esc(n.message)}<div class="mute">${fmt(n.created_at)}</div></div></div>`).join('') : '<p class="mute">Nothing yet. Likes, comments, friend requests and level-ups show up here.</p>'}
+  ${data.nt.some(n => !n.read) ? btn('readn', 'all', 'Mark all read') : ''}</div>`;
+}
+function prCard() {
+  const best = {}; data.w.forEach(w => (w.exercises || []).forEach(e => { const k = String(e.name).toLowerCase(), m = e.max || e.kg; if (m && (!best[k] || m > best[k].m)) best[k] = { name: e.name, m, reps: e.reps }; }));
+  const top = Object.values(best).sort((a, b) => b.m - a.m).slice(0, 5);
+  return top.length ? `<div class="card"><h3>Personal records</h3>${top.map(b => `<div class="item"><span>${esc(b.name)}</span><b style="color:var(--neon)">${b.m} kg</b></div>`).join('')}</div>` : '';
+}
+const HP = [['Cycling', 'distance', 'km', 20], ['Hiking', 'distance', 'km', 10], ['Running', 'distance', 'km', 5], ['Walking', 'duration', 'min', 30], ['Swimming', 'duration', 'min', 30], ['Meditation', 'duration', 'min', 10], ['Reading', 'duration', 'min', 20], ['Water', 'count', 'glasses', 8]];
+const hdone = (h, l) => !!l && (h.kind === 'check' || !h.target || +l.value >= +h.target);
+function habitsView() {
+  const days = [...Array(7)].map((_, i) => addDays(today(), i - 6));
+  const form = `<div class="card"><h2>Habits</h2><p class="mute">Pick a preset or build your own: a simple check-in, or something you measure, like distance or minutes.</p>
+  <div class="row" style="gap:.4rem">${HP.map((p, i) => `<button class="sm" data-hp="${i}" style="flex:0 0 auto">${p[0]}</button>`).join('')}</div>
+  <label for="hn">Name</label><input id="hn" maxlength="40" placeholder="Drink 3 litres of water">
+  <div class="row"><div><label for="hk">Type</label><select id="hk"><option value="check">Check-in (done or not)</option><option value="duration">Time</option><option value="distance">Distance</option><option value="count">Count</option></select></div>
+  <div><label for="hu">Unit</label><input id="hu" maxlength="12" placeholder="km"></div><div><label for="ht">Daily goal (optional)</label><input id="ht" type="number" min="0" step="any"></div></div>
+  <div class="row" style="margin-top:.8rem"><button class="pri" id="addh">Add habit</button></div></div>`;
+  return form + (data.hb.map(h => {
+    const by = {}; data.hl.filter(l => l.habit_id === h.id).forEach(l => by[l.day] = l);
+    const ok = d => hdone(h, by[d]); let st = 0; for (let i = ok(today()) ? 0 : 1; ok(addDays(today(), -i)); i++) st++;
+    const tl = by[today()], wk = days.reduce((a, d) => a + (by[d] ? +by[d].value || 0 : 0), 0), val = h.kind !== 'check';
+    const act = val ? `<input id="hv-${h.id}" type="number" min="0" step="any" value="${tl && tl.value != null ? tl.value : ''}" style="width:88px;flex:0 0 auto" aria-label="Today's ${esc(h.unit || 'value')}">${btn('logv', h.id, tl ? 'Update' : 'Log', '', 'pri')}` : btn('hab', h.id, tl ? 'Done today' : 'Check in', '', tl ? 'pri' : '');
+    return `<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center"><div style="flex:1;min-width:0"><b>${esc(h.name)}</b>${val && h.target ? ` <span class="pill">${+h.target} ${esc(h.unit || '')} / day</span>` : ''}
+      <div class="mute">${st} day streak | ${days.filter(ok).length}/7 days${val ? ' | ' + +wk.toFixed(1) + ' ' + esc(h.unit || '') + ' this week' : ''}</div></div>${act}</div>
+      <div class="dots" style="margin-top:.6rem">${days.map(d => `<i class="${ok(d) ? 'on' : ''}" title="${fmt(d)}"></i>`).join('')}</div><div style="margin-top:.5rem">${btn('delh', h.id, 'Delete', '', 'danger')}</div></div>`;
+  }).join('') || '<div class="card"><p class="mute">Add your first habit. Every first check-in of the day earns XP.</p></div>');
+}
+function bindHabits() {
+  document.querySelectorAll('[data-hp]').forEach(b => b.onclick = () => { const p = HP[+b.dataset.hp]; $('#hn').value = p[0]; $('#hk').value = p[1]; $('#hu').value = p[2]; $('#ht').value = p[3]; });
+  $('#addh').onclick = async () => {
+    const name = $('#hn').value.trim(), kind = $('#hk').value, unit = $('#hu').value.trim(), target = parseFloat($('#ht').value);
+    if (name.length < 2 || name.length > 40) return toast('Habit name must be 2-40 characters.', 1);
+    if (kind !== 'check' && !unit) return toast('Add a unit, for example km or min.', 1);
+    if (bad(await sb.from('habits').insert({ user_id: user.id, name, kind, unit: kind === 'check' ? null : unit, target: target > 0 ? target : null }))) return; await load(); render();
+  };
+}
+function habitsMini() {
+  if (!data.hb.length) return '';
+  return `<div class="card"><h3>Today's habits</h3>${data.hb.map(h => { const l = data.hl.find(x => x.habit_id === h.id && x.day === today()); return h.kind === 'check' ? `<div class="item"><span>${esc(h.name)}</span>${btn('hab', h.id, l ? 'Done' : 'Check in', '', l ? 'pri' : '')}</div>` : `<div class="item"><span>${esc(h.name)} <span class="mute">${l ? +l.value : 0}${h.target ? '/' + +h.target : ''} ${esc(h.unit || '')}</span></span><button class="sm ${hdone(h, l) ? 'pri' : ''}" data-tab="habits">${l ? 'Update' : 'Log'}</button></div>`; }).join('')}</div>`;
+}
+async function loadRank() {
+  await loadFriends(); const ids = soc.friends.map(other);
+  const rs = await Promise.all(ids.map(id => sb.rpc('player_stats', { uid: id })));
+  soc.stats = {}; ids.forEach((id, i) => { if (rs[i].data && rs[i].data[0]) soc.stats[id] = rs[i].data[0]; });
+  const lb = await sb.rpc('xp_leaderboard'); if (lb.error) toast(lb.error.message, 1); soc.lb = lb.data || [];
+}
+const ZERO0 = { workouts: 0, days: 0, minutes: 0, volume: 0, week_count: 0, streak: 0 };
+function rankView() {
+  const all = (soc.lb || []).map(x => ({ id: x.user_id, s: x.user_id === user.id ? mine() : (soc.stats[x.user_id] || ZERO0), c: { xp: +x.xp, level: x.level, rank: x.rank } }));
+  all.forEach(x => { if (x.id !== user.id) soc.pubs[x.id] = soc.pubs[x.id] || {}; });
+  const m = all.find(x => x.id === user.id), f = soc.vs && all.find(x => x.id === soc.vs && x.id !== user.id);
+  const row = (label, a, b) => { const A = +a || 0, B = +b || 0; return `<div class="vs"><span class="a"><b class="${A >= B ? 'win' : ''}">${A.toLocaleString()}</b></span><span class="mute">${label}</span><span><b class="${B >= A ? 'win' : ''}">${B.toLocaleString()}</b></span></div>`; };
+  return `<div class="card"><h2>Leaderboard</h2><p class="mute">You and your friends, ranked by XP. Tap a friend to compare.</p>${all.map((x, i) => `<div class="item" ${x.id !== user.id ? `data-s="vs" data-id="${x.id}" style="cursor:pointer"` : ''}><div class="row" style="flex-wrap:nowrap;flex:1">${i + 1}.&nbsp;${avatar(x.id === user.id ? prof : soc.pubs[x.id], 36)}<div><b>${esc(x.id === user.id ? 'You' : NAME(x.id))}</b><div class="mute">${x.c.rank}-Rank | ${+x.s.workouts || 0} workouts | ${+x.s.streak || 0} day streak</div></div></div><div style="text-align:right"><b style="color:var(--neon)">Lv ${x.c.level}</b><div class="mute">${x.c.xp} XP</div></div></div>`).join('')}${all.length === 1 ? '<p class="mute">Add friends to compare your stats with them.</p>' : ''}</div>` +
+    (f ? `<div class="card sys"><h3>You vs ${esc(NAME(f.id))}</h3>${row('Level', m.c.level, f.c.level)}${row('XP', m.c.xp, f.c.xp)}${row('Workouts', m.s.workouts, f.s.workouts)}${row('Training days', m.s.days, f.s.days)}${row('This week', m.s.week_count, f.s.week_count)}${row('Volume (kg)', Math.round(m.s.volume), Math.round(f.s.volume))}${row('Minutes', m.s.minutes, f.s.minutes)}${row('Day streak', m.s.streak, f.s.streak)}${row('Habit check-ins', m.s.habit_checks, f.s.habit_checks)}</div>` : '');
+}
+function moreView() {
+  const D = { journal: 'Calendar, sleep, food, notes', admin: 'Characters, ranks, routines', habits: 'Daily check-ins and custom trackers', plan: 'Schedule and recovery', ach: 'Unlocked and locked', weight: 'Graph and target', photos: 'Transformation timeline', friends: 'Search and requests', groups: 'Weekly challenges', rank: 'Ranked by XP', notif: unread() + ' unread', me: 'Edit your info' };
+  return '<h2>More</h2>' + GROUPS.map(([g, items]) => { const it = items.filter(x => !NAV.some(n => n[0] === x[0])); return it.length ? `<div class="sg" style="padding:0">${g}</div><div class="card" style="padding:.2rem 1rem">${it.map(([k, l, i]) => `<button class="nv" data-tab="${k}" style="padding:.8rem 0">${ic(i)}<span><b>${l}</b><div class="mute">${D[k] || ''}</div></span></button>`).join('')}</div>` : ''; }).join('');
+}
+
+/* ---------- shell ---------- */
+const TABS = {
+  today: ['Today', todayView, null],
+  feed: ['Feed', feedView, bindFeed, async () => { await loadFriends(); await loadFeed(); }],
+  workouts: ['Train', workoutsView, bindWorkouts],
+  path: ['Rank path', pathView, null],
+  rank: ['Leaderboard', rankView, null, loadRank],
+  more: ['More', moreView, null],
+  habits: ['Habits', habitsView, bindHabits],
+  weight: ['Weight', weightView, bindWeight],
+  plan: ['Plan', planView, bindPlan],
+  photos: ['Photos', galleryView, bindGallery, async () => { await loadPhotos(); await loadPublic(); }],
+  journal: ['Journal', journalView, bindJournal, loadMonth],
+  admin: ['Admin', adminView, bindAdmin, async () => { if (data.admin) { const o = await sb.rpc('admin_overview'); soc.ov = o.data || null; } }],
+  friends: ['Friends', friendsView, null, loadFriends],
+  groups: ['Groups', groupsView, bindGroups, loadGroups],
+  ach: ['Achievements', achCard, null],
+  notif: ['Notifications', notifCard, null],
+  me: ['Profile', profileView, bindProfile]
+};
+const ICON = { home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/>', feed: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>', train: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>', rank: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.2 1.2 6L12 16.6l-5.3 2.9 1.2-6-4.5-4.2 6-.7z"/>', more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>' };
+const GROUPS = [
+  ['Play', [['today', 'Home', 'home'], ['workouts', 'Train', 'train'], ['habits', 'Habits', 'check'], ['plan', 'Plan', 'cal'], ['journal', 'Journal', 'book']]],
+  ['Progress', [['path', 'Rank path', 'rank'], ['ach', 'Achievements', 'star'], ['weight', 'Weight', 'scale'], ['photos', 'Photos', 'img']]],
+  ['Social', [['feed', 'Feed', 'feed'], ['friends', 'Friends', 'users'], ['groups', 'Groups', 'users'], ['rank', 'Leaderboard', 'board']]],
+  ['You', [['notif', 'Notifications', 'bell'], ['me', 'Profile', 'user']]]
+];
+const NAV = [['today', 'Home', 'home'], ['feed', 'Feed', 'feed'], ['workouts', 'Train', 'train'], ['path', 'Path', 'rank'], ['more', 'More', 'more']];
+const ICON2 = { book: '<path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3zM4 17a3 3 0 0 1 3-3h12"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  check: '<path d="M5 12l5 5L20 7"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', star: '<circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-3 5 3-1.5-7.5"/>',
+  scale: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9a4 4 0 0 1 8 0"/>', img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>', board: '<path d="M7 20V10M12 20V4M17 20v-7"/>',
+  bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  heart: '<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/>', msg: '<path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-6A8 8 0 1 1 21 12z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', moon: '<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/>', plus: '<path d="M12 5v14M5 12h14"/>' };
+const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ICON2[k] || ''}</svg>`;
+const unread = () => (data.nt || []).filter(n => !n.read).length;
+function railHTML() { return suggestMini() + questsCard() + habitsMini(); }
+function render() {
+  const [, view, bind] = TABS[tab], c = calc(), cur = NAV.some(n => n[0] === tab) ? tab : 'more', u = unread(), nm = esc(prof.display_name || prof.username || '');
+  const side = GROUPS.map(([g, items]) => `<div class="sg">${g}</div>` + items.map(([k, l, i]) => `<button class="nv ${k === tab ? 'on' : ''}" data-tab="${k}"><span class="ic">${ic(i)}</span>${l}</button>`).join('')).join('');
+  $('#app').innerHTML = `<header class="top"><button class="brand" data-tab="today" aria-label="Home">Rep<b>Together</b></button><button class="find" data-tab="friends">${ic('search')}Find people</button>
+  <div class="tacts"><span class="lvchip">Lv ${c.level} · ${c.rank}-Rank</span><button class="ib" data-tab="notif" aria-label="Notifications">${ic('bell')}${u ? `<span class="nb">${u}</span>` : ''}</button><button class="ib" data-theme-toggle aria-label="Switch dark or light mode">${ic('moon')}</button></div></header>
+  <div class="cols"><aside class="side"><button class="pc" data-tab="me">${avatar(prof, 40)}<span><b>${nm}</b><br><span class="mute">Lv ${c.level} · ${c.rank}-Rank</span></span></button>${side}</aside>
+  <main class="main">${view()}</main><aside class="rail">${railHTML()}</aside></div>
+  <nav class="bnav">${NAV.map(([k, l, i]) => `<button data-tab="${k}" class="${k === cur ? 'on' : ''} ${k === 'workouts' ? 'fab' : ''}" aria-label="${l}">${ic(i)}${k === 'workouts' ? '' : l}</button>`).join('')}</nav>`;
+  if (bind) bind();
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-theme-toggle]')) { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('rt-theme', t); } catch (x) { } } });
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tab]');
+  if (t) { e.preventDefault(); tab = t.dataset.tab; window.scrollTo(0, 0); const L = TABS[tab][3]; if (L) { $('main').style.opacity = .5; await L(); } return render(); }
+  const sx = e.target.closest('[data-s]'); if (sx) { e.preventDefault(); return sact(sx.dataset.s, sx.dataset.id, sx.dataset.v); }
+  const a = e.target.closest('[data-a]'); if (a) act(a.dataset.a, a.dataset.id, a.dataset.v);
+});
+
+/* ---------- reminders (while the page is open) ---------- */
+let lastFired = '';
+setInterval(() => {
+  if (!user || !prof || !prof.reminder_time || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const now = new Date(), hm = now.toTimeString().slice(0, 5), key = today() + hm;
+  if (hm !== prof.reminder_time || key === lastFired) return;
+  const due = data.sc.filter(x => x.status === 'planned' && x.planned_for <= today());
+  if (!due.length) return;
+  lastFired = key;
+  new Notification('RepTogether', { body: due.some(x => x.planned_for < today()) ? 'You have a missed workout. Pick a recovery plan.' : 'Workout planned for today: ' + due[0].title });
+}, 30000);
+
+/* ---------- start ---------- */
+let curUid = null;
+async function start(session) {
+  if (!session) { curUid = null; user = null; soc.pubs = {}; return authView(); }
+  if (curUid === session.user.id && user) { user = session.user; return; } // token refresh or tab focus: keep the screen as is
+  curUid = session.user.id; user = session.user; await load(); render();
+}
+const fail = m => $('#app').innerHTML = '<div class="card warn"><h2>Connection problem</h2><p>' + esc(m) + '</p><button class="pri" onclick="location.reload()">Retry</button></div>';
+async function health() {
+  try {
+    const r = await sb.from('profiles').select('id').limit(1);
+    if (!r.error) return null;
+    const m = r.error.message || '';
+    if (/fetch|network|load failed/i.test(m)) return 'Cannot reach Supabase at ' + SB_URL + '. Check the project URL, your internet, and that the project is not paused in the Supabase dashboard.';
+    if (/api key|jwt/i.test(m)) return 'Supabase rejected the API key. Copy the anon / publishable key from Project Settings > API.';
+    if (r.error.code === 'PGRST205' || r.error.code === '42P01') return 'Database tables are missing. Run supabase_schema.sql in the Supabase SQL Editor, then reload.';
+    return m;
+  } catch (e) { return 'Connection check failed: ' + e.message; }
+}
+window.addEventListener('unhandledrejection', e => toast('Error: ' + ((e.reason && e.reason.message) || e.reason), 1));
+if (SB_URL.startsWith('YOUR_') || SB_KEY.startsWith('YOUR_')) fail('Paste your Supabase URL and anon key at the top of the script.');
+else if (!window.supabase) fail('The Supabase library could not be loaded. Check your internet or ad-blocker, then retry.');
+else (async () => {
+  sb = supabase.createClient(SB_URL, SB_KEY);
+  window.sb = sb; // for debugging in the browser console
+  const msg = await health(); if (msg) return fail(msg);
+  const { data: d } = await sb.auth.getSession();
+  await start(d.session);
+  // setTimeout avoids a Supabase auth deadlock when awaiting queries inside this callback
+  sb.auth.onAuthStateChange((ev, sess) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(() => start(sess), 0); });
+})().catch(e => fail('Could not start: ' + e.message));
+</script>
+</body>
+</html>
